@@ -16,6 +16,13 @@ access_warkop_cash_user,warkop.cash.closing user,model_warkop_cash_closing,group
 access_warkop_consolidation_user,warkop.cash.consolidation user,model_warkop_cash_consolidation,group_finance_manager,1,1,1,0
 access_warkop_menu_user,warkop.menu user,model_warkop_menu,group_purchasing_manager,1,1,1,0
 access_warkop_menu_line_user,warkop.menu.line user,model_warkop_menu_line,group_purchasing_manager,1,1,1,0
+access_warkop_menu_owner,warkop.menu owner,model_warkop_menu,group_owner,1,0,0,0
+access_warkop_menu_finance,warkop.menu finance,model_warkop_menu,group_finance_manager,1,0,0,0
+access_warkop_menu_line_owner,warkop.menu.line owner,model_warkop_menu_line,group_owner,1,0,0,0
+access_warkop_menu_line_finance,warkop.menu.line finance,model_warkop_menu_line,group_finance_manager,1,0,0,0
+access_warkop_margin_simulation_wizard_user,warkop.margin.simulation.wizard user,model_warkop_margin_simulation_wizard,group_purchasing_manager,1,1,1,1
+access_warkop_supplierinfo_purchase,warkop.supplierinfo purchasing manager,product.model_product_supplierinfo,group_purchasing_manager,1,0,1,0
+access_warkop_supplierinfo_owner,warkop.supplierinfo owner,product.model_product_supplierinfo,group_owner,1,0,1,0
 access_warkop_cash_finance,warkop.cash.closing finance,model_warkop_cash_closing,group_finance_manager,1,0,0,0
 access_warkop_branch_finance,warkop.branch finance,model_warkop_branch,group_finance_manager,1,0,0,0
 access_warkop_consolidation_line_finance,warkop.cash.consolidation.line finance,model_warkop_cash_consolidation_line,group_finance_manager,1,1,1,1
