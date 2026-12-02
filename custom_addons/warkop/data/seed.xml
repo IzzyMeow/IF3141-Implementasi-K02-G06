@@ -116,12 +116,12 @@
     <record id="stock_siliwangi_rm012" model="warkop.stock.balance"><field name="branch_id" ref="branch_siliwangi"/><field name="product_id" search="[('product_tmpl_id', '=', ref('rm012'))]"/><field name="quantity">100</field></record>
 
     <!-- Finished menus MN-001 through MN-007 and their recipes -->
-    <record id="mn001" model="warkop.menu"><field name="name">Mie Bangladesh Original</field><field name="sale_price">22000</field></record>
-    <record id="mn002" model="warkop.menu"><field name="name">Mie Bangladesh Spesial (Double Telur)</field><field name="sale_price">26000</field></record>
-    <record id="mn003" model="warkop.menu"><field name="name">Nasi Telor Pontianak</field><field name="sale_price">20000</field></record>
-    <record id="mn005" model="warkop.menu"><field name="name">Teh Tarik Dingin / Hangat</field><field name="sale_price">12000</field></record>
-    <record id="mn006" model="warkop.menu"><field name="name">Roti Bakar Srikaya Kopi Tiam</field><field name="sale_price">15000</field></record>
-    <record id="mn007" model="warkop.menu"><field name="name">Dimsum Ayam Kukus (Isi 4)</field><field name="sale_price">18000</field></record>
+    <record id="mn001" model="warkop.menu"><field name="name">Mie Bangladesh Original</field><field name="pos_code">MN001</field><field name="sale_price">22000</field></record>
+    <record id="mn002" model="warkop.menu"><field name="name">Mie Bangladesh Spesial (Double Telur)</field><field name="pos_code">MN002</field><field name="sale_price">26000</field></record>
+    <record id="mn003" model="warkop.menu"><field name="name">Nasi Telor Pontianak</field><field name="pos_code">MN003</field><field name="sale_price">20000</field></record>
+    <record id="mn005" model="warkop.menu"><field name="name">Teh Tarik Dingin / Hangat</field><field name="pos_code">MN005</field><field name="sale_price">12000</field></record>
+    <record id="mn006" model="warkop.menu"><field name="name">Roti Bakar Srikaya Kopi Tiam</field><field name="pos_code">MN006</field><field name="sale_price">15000</field></record>
+    <record id="mn007" model="warkop.menu"><field name="name">Dimsum Ayam Kukus (Isi 4)</field><field name="pos_code">MN007</field><field name="sale_price">18000</field></record>
     <record id="mn001_rm001" model="warkop.menu.line"><field name="menu_id" ref="mn001"/><field name="product_id" search="[('product_tmpl_id', '=', ref('rm001'))]"/><field name="quantity">1</field></record>
     <record id="mn001_rm002" model="warkop.menu.line"><field name="menu_id" ref="mn001"/><field name="product_id" search="[('product_tmpl_id', '=', ref('rm002'))]"/><field name="quantity">1</field></record>
     <record id="mn001_rm004" model="warkop.menu.line"><field name="menu_id" ref="mn001"/><field name="product_id" search="[('product_tmpl_id', '=', ref('rm004'))]"/><field name="quantity">35</field></record>

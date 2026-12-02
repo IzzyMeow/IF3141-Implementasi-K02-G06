@@ -397,6 +397,7 @@
         <field name="arch" type="xml">
             <tree>
                 <field name="name"/>
+                <field name="pos_code"/>
                 <field name="sale_price"/>
                 <field name="hpp"/>
                 <field name="margin_amount"/>
@@ -419,6 +420,7 @@
                 <sheet>
                     <group>
                         <field name="name" string="Nama Menu"/>
+                        <field name="pos_code" string="Kode Menu Olsera" placeholder="Contoh: MN001"/>
                         <field name="sale_price" string="Harga Jual"/>
                         <field name="waste_percent" string="Toleransi Waste"/>
                         <field name="hpp" string="HPP"/>

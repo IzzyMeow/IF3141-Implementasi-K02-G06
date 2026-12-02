@@ -1,4 +1,4 @@
-from odoo import api, fields, models
+from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
 
@@ -8,6 +8,13 @@ class WarkopMenu(models.Model):
     _inherit = ["mail.thread"]
 
     name = fields.Char(required=True, tracking=True)
+    pos_code = fields.Char(
+        string="Kode Menu Olsera",
+        required=True,
+        copy=False,
+        index=True,
+        help="Kode unik menu pada POS Olsera yang digunakan untuk pencocokan impor CSV.",
+    )
     sale_price = fields.Float(required=True)
     waste_percent = fields.Float(default=0)
     line_ids = fields.One2many("warkop.menu.line", "menu_id")
@@ -18,6 +25,11 @@ class WarkopMenu(models.Model):
         ("incomplete", "Incomplete"), ("needs_recalculation", "Needs Recalculation"),
         ("calculated", "Calculated"), ("inactive", "Inactive"),
     ], default="incomplete", tracking=True)
+
+    _sql_constraints = [
+        ("pos_code_unique", "unique(pos_code)",
+         "Kode Menu Olsera harus unik dan tidak boleh sama dengan menu lain!"),
+    ]
 
     @api.depends("line_ids.quantity", "line_ids.product_id", "line_ids.product_id.standard_price",
                  "waste_percent", "sale_price")
