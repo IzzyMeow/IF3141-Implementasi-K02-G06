@@ -174,6 +174,22 @@ class WarkopPurchaseOrder(models.Model):
         for order in self:
             order.amount = order.quantity * order.unit_price
 
+    def _record_supplier_price_history(self):
+        supplierinfo_model = self.env["product.supplierinfo"]
+        for order in self:
+            if order.state != "issued" or not order.approved_at:
+                continue
+            supplierinfo_model.create({
+                "partner_id": order.vendor_id.id,
+                "product_tmpl_id": order.product_id.product_tmpl_id.id,
+                "product_id": order.product_id.id,
+                "min_qty": order.quantity,
+                "price": order.unit_price,
+                "currency_id": order.currency_id.id,
+                "company_id": order.env.company.id,
+                "date_start": fields.Date.to_date(order.approved_at),
+            })
+
     def action_confirm(self):
         for order in self:
             if order.state not in ("draft", "rejected"):
@@ -185,6 +201,7 @@ class WarkopPurchaseOrder(models.Model):
                     order.state, "issued",
                     {"approved_by": self.env.uid, "approved_at": fields.Datetime.now()},
                 )
+                order._record_supplier_price_history()
 
     def action_approve(self):
         self._require_group("warkop.group_owner")
@@ -195,6 +212,7 @@ class WarkopPurchaseOrder(models.Model):
                 "waiting_approval", "issued",
                 {"approved_by": self.env.uid, "approved_at": fields.Datetime.now()},
             )
+            order._record_supplier_price_history()
 
     def action_reject(self):
         self._require_group("warkop.group_owner")
