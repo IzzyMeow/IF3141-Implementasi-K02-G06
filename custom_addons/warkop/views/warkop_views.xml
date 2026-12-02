@@ -315,6 +315,7 @@
                             <field name="external_ref"/>
                             <field name="product_id"/>
                             <field name="sale_date"/>
+                            <field name="shift"/>
                             <field name="quantity"/>
                             <field name="total_amount"/>
                             <field name="payment_method"/>

@@ -3,6 +3,8 @@ from math import ceil
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
+from .cash import SHIFT_SELECTION
+
 
 class WarkopPurchaseParameter(models.Model):
     _name = "warkop.purchase.parameter"
@@ -65,6 +67,7 @@ class WarkopSalesImportLine(models.Model):
     quantity = fields.Float(required=True)
     external_ref = fields.Char(required=True)
     sale_date = fields.Date(required=True)
+    shift = fields.Selection(SHIFT_SELECTION)
     total_amount = fields.Float(default=0, required=True)
     payment_method = fields.Selection([
         ("cash", "Cash"), ("qris", "QRIS"), ("debit", "Debit"),
