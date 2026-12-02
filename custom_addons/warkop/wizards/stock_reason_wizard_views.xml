@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_warkop_stock_reason_wizard_form" model="ir.ui.view">
+        <field name="name">warkop.stock.reason.wizard.form</field>
+        <field name="model">warkop.stock.reason.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Isi Alasan">
+                <group>
+                    <field name="report_id" readonly="1"/>
+                    <field name="action_type" invisible="1"/>
+                    <field name="reason" placeholder="Tuliskan alasan pengembalian atau penolakan..."/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Konfirmasi" class="btn-primary"/>
+                    <button string="Batal" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

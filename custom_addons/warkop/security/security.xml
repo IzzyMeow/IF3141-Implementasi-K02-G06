@@ -28,4 +28,77 @@
         <field name="name">Owner</field><field name="category_id" ref="module_category_warkop"/>
         <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
     </record>
+
+    <!-- Record rules: pembatasan data per cabang untuk Karyawan & Team Leader -->
+    <record id="rule_warkop_branch_assigned" model="ir.rule">
+        <field name="name">Warkop Branch: cabang yang ditugaskan</field>
+        <field name="model_id" ref="model_warkop_branch"/>
+        <field name="domain_force">[('user_ids', 'in', [user.id])]</field>
+        <field name="groups" eval="[(4, ref('group_operational_staff'))]"/>
+    </record>
+    <record id="rule_warkop_branch_managers" model="ir.rule">
+        <field name="name">Warkop Branch: semua cabang untuk manajer dan owner</field>
+        <field name="model_id" ref="model_warkop_branch"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[
+            (4, ref('group_operations_manager')),
+            (4, ref('group_purchasing_manager')),
+            (4, ref('group_finance_manager')),
+            (4, ref('group_owner'))
+        ]"/>
+    </record>
+
+    <record id="rule_warkop_stock_report_branch" model="ir.rule">
+        <field name="name">Stock Report: cabang yang ditugaskan</field>
+        <field name="model_id" ref="model_warkop_stock_report"/>
+        <field name="domain_force">[('branch_id.user_ids', 'in', [user.id])]</field>
+        <field name="groups" eval="[(4, ref('group_operational_staff'))]"/>
+    </record>
+    <record id="rule_warkop_stock_report_managers" model="ir.rule">
+        <field name="name">Stock Report: semua cabang untuk manajer dan owner</field>
+        <field name="model_id" ref="model_warkop_stock_report"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[
+            (4, ref('group_operations_manager')),
+            (4, ref('group_purchasing_manager')),
+            (4, ref('group_finance_manager')),
+            (4, ref('group_owner'))
+        ]"/>
+    </record>
+
+    <record id="rule_warkop_stock_balance_branch" model="ir.rule">
+        <field name="name">Stock Balance: cabang yang ditugaskan</field>
+        <field name="model_id" ref="model_warkop_stock_balance"/>
+        <field name="domain_force">[('branch_id.user_ids', 'in', [user.id])]</field>
+        <field name="groups" eval="[(4, ref('group_operational_staff'))]"/>
+    </record>
+    <record id="rule_warkop_stock_balance_managers" model="ir.rule">
+        <field name="name">Stock Balance: semua cabang untuk manajer dan owner</field>
+        <field name="model_id" ref="model_warkop_stock_balance"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[
+            (4, ref('group_operations_manager')),
+            (4, ref('group_purchasing_manager')),
+            (4, ref('group_finance_manager')),
+            (4, ref('group_owner'))
+        ]"/>
+    </record>
+
+    <record id="rule_warkop_cash_closing_branch" model="ir.rule">
+        <field name="name">Cash Closing: cabang yang ditugaskan</field>
+        <field name="model_id" ref="model_warkop_cash_closing"/>
+        <field name="domain_force">[('branch_id.user_ids', 'in', [user.id])]</field>
+        <field name="groups" eval="[(4, ref('group_operational_staff'))]"/>
+    </record>
+    <record id="rule_warkop_cash_closing_managers" model="ir.rule">
+        <field name="name">Cash Closing: semua cabang untuk manajer dan owner</field>
+        <field name="model_id" ref="model_warkop_cash_closing"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+        <field name="groups" eval="[
+            (4, ref('group_operations_manager')),
+            (4, ref('group_purchasing_manager')),
+            (4, ref('group_finance_manager')),
+            (4, ref('group_owner'))
+        ]"/>
+    </record>
 </odoo>

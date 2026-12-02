@@ -1,13 +1,68 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
 <odoo>
+    <data noupdate="1">
+    <!-- Demo users per role (data simulasi, password lokal: warkop2026) -->
+    <record id="user_owner" model="res.users">
+        <field name="name">Owner (JB-01)</field>
+        <field name="login">owner</field>
+        <field name="password">warkop2026</field>
+        <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('warkop.group_owner')])]"/>
+    </record>
+    <record id="user_manajer_operasional" model="res.users">
+        <field name="name">Manajer Operasional (JB-02)</field>
+        <field name="login">manajer.operasional</field>
+        <field name="password">warkop2026</field>
+        <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('warkop.group_operations_manager')])]"/>
+    </record>
+    <record id="user_manajer_purchasing" model="res.users">
+        <field name="name">Manajer Purchasing (JB-03)</field>
+        <field name="login">manajer.purchasing</field>
+        <field name="password">warkop2026</field>
+        <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('warkop.group_purchasing_manager'), ref('purchase.group_purchase_user')])]"/>
+    </record>
+    <record id="user_manajer_keuangan" model="res.users">
+        <field name="name">Manajer Admin dan Keuangan (JB-04)</field>
+        <field name="login">manajer.keuangan</field>
+        <field name="password">warkop2026</field>
+        <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('warkop.group_finance_manager'), ref('account.group_account_invoice')])]"/>
+    </record>
+    <record id="user_tl_dago" model="res.users">
+        <field name="name">Team Leader Dago (JB-05)</field>
+        <field name="login">tl.dago</field>
+        <field name="password">warkop2026</field>
+        <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('warkop.group_team_leader')])]"/>
+    </record>
+    <record id="user_tl_siliwangi" model="res.users">
+        <field name="name">Team Leader Siliwangi (JB-05)</field>
+        <field name="login">tl.siliwangi</field>
+        <field name="password">warkop2026</field>
+        <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('warkop.group_team_leader')])]"/>
+    </record>
+    <record id="user_karyawan_dago" model="res.users">
+        <field name="name">Karyawan Operasional Dago (JB-06)</field>
+        <field name="login">karyawan.dago</field>
+        <field name="password">warkop2026</field>
+        <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('warkop.group_operational_staff')])]"/>
+    </record>
+    <record id="user_karyawan_siliwangi" model="res.users">
+        <field name="name">Karyawan Operasional Siliwangi (JB-06)</field>
+        <field name="login">karyawan.siliwangi</field>
+        <field name="password">warkop2026</field>
+        <field name="groups_id" eval="[(6, 0, [ref('base.group_user'), ref('warkop.group_operational_staff')])]"/>
+    </record>
+
     <!-- Branches from the master data -->
     <record id="branch_dago" model="warkop.branch">
         <field name="name">Cabang Dago (Jl. Ir. H. Juanda No. 343)</field>
         <field name="code">WH-DGO</field>
+        <field name="manager_user_id" ref="user_manajer_operasional"/>
+        <field name="user_ids" eval="[(6, 0, [ref('user_tl_dago'), ref('user_karyawan_dago')])]"/>
     </record>
     <record id="branch_siliwangi" model="warkop.branch">
         <field name="name">Cabang Siliwangi (Jl. Menado No. 37)</field>
         <field name="code">WH-SLW</field>
+        <field name="manager_user_id" ref="user_manajer_operasional"/>
+        <field name="user_ids" eval="[(6, 0, [ref('user_tl_siliwangi'), ref('user_karyawan_siliwangi')])]"/>
     </record>
 
     <!-- Vendors VND-01 through VND-05 -->
@@ -139,5 +194,6 @@
     <record id="mn006_rm009" model="warkop.menu.line"><field name="menu_id" ref="mn006"/><field name="product_id" search="[('product_tmpl_id', '=', ref('rm009'))]"/><field name="quantity">2</field></record>
     <record id="mn006_rm010" model="warkop.menu.line"><field name="menu_id" ref="mn006"/><field name="product_id" search="[('product_tmpl_id', '=', ref('rm010'))]"/><field name="quantity">30</field></record>
     <record id="mn007_rm011" model="warkop.menu.line"><field name="menu_id" ref="mn007"/><field name="product_id" search="[('product_tmpl_id', '=', ref('rm011'))]"/><field name="quantity">4</field></record>
+    </data>
 </odoo>
 
