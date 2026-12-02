@@ -185,12 +185,15 @@
         <field name="model">warkop.purchase.parameter</field>
         <field name="arch" type="xml">
             <tree>
-                <field name="branch_id"/>
-                <field name="product_id"/>
-                <field name="safety_stock"/>
-                <field name="planning_days"/>
-                <field name="lead_time_days"/>
-                <field name="purchase_uom_qty"/>
+                <field name="branch_id" string="Cabang"/>
+                <field name="product_id" string="Bahan Baku"/>
+                <field name="uom_id" string="Satuan Stok"/>
+                <field name="safety_stock" string="Safety Stock"/>
+                <field name="planning_days" string="Periode Perencanaan (Hari)"/>
+                <field name="history_days" string="Riwayat Penjualan (Hari)"/>
+                <field name="lead_time_days" string="Waktu Tunggu Pemasok (Hari)"/>
+                <field name="purchase_uom_name" string="Satuan Beli"/>
+                <field name="purchase_uom_qty" string="Isi Satuan Beli"/>
             </tree>
         </field>
     </record>
@@ -202,14 +205,25 @@
             <form>
                 <sheet>
                     <group>
-                        <field name="branch_id"/>
-                        <field name="product_id"/>
-                        <field name="safety_stock"/>
-                        <field name="planning_days"/>
-                        <field name="lead_time_days"/>
-                        <field name="purchase_uom_qty"/>
+                        <group string="Identitas Bahan">
+                            <field name="branch_id" string="Cabang"/>
+                            <field name="product_id" string="Bahan Baku"/>
+                            <field name="uom_id" string="Satuan Stok"/>
+                        </group>
+                        <group string="Parameter Perhitungan">
+                            <field name="safety_stock" string="Safety Stock"/>
+                            <field name="planning_days" string="Periode Perencanaan (Hari)"/>
+                            <field name="history_days" string="Riwayat Penjualan (Hari)"/>
+                            <field name="lead_time_days" string="Waktu Tunggu Pemasok (Hari)"/>
+                            <field name="purchase_uom_name" string="Satuan Beli"/>
+                            <field name="purchase_uom_qty" string="Isi Satuan Beli"/>
+                        </group>
                     </group>
                 </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
             </form>
         </field>
     </record>
@@ -218,18 +232,96 @@
         <field name="name">warkop.purchase.recommendation.tree</field>
         <field name="model">warkop.purchase.recommendation</field>
         <field name="arch" type="xml">
-            <tree>
-                <field name="branch_id"/>
-                <field name="product_id"/>
-                <field name="projected_usage"/>
-                <field name="safety_stock"/>
-                <field name="available_stock"/>
-                <field name="open_orders"/>
-                <field name="recommended_qty"/>
-                <field name="purchase_qty"/>
-                <field name="last_import_at"/>
-                <field name="ignored"/>
+            <tree create="0" decoration-muted="ignored" decoration-success="purchase_order_id">
+                <header>
+                    <button name="action_open_calculate_wizard" type="object"
+                            string="Hitung Rekomendasi" class="btn-primary" display="always"
+                            groups="warkop.group_purchasing_manager"/>
+                </header>
+                <field name="branch_id" string="Cabang"/>
+                <field name="product_id" string="Bahan Baku"/>
+                <field name="uom_id" string="Satuan Stok" optional="show"/>
+                <field name="projected_usage" string="Proyeksi Pemakaian"/>
+                <field name="safety_stock" string="Safety Stock"/>
+                <field name="available_stock" string="Stok Tersedia"/>
+                <field name="open_orders" string="Pesanan Terbuka"/>
+                <field name="recommended_qty" string="Kuantitas Rekomendasi (Q)"/>
+                <field name="recommended_stock_qty" string="Dibulatkan (Satuan Stok)" optional="show"/>
+                <field name="purchase_qty" string="Kuantitas Beli"/>
+                <field name="purchase_uom_name" string="Satuan Beli"/>
+                <field name="last_import_at" string="Waktu Impor Terakhir" optional="show"/>
+                <field name="purchase_order_id" string="Draf PO Terkait" optional="show"/>
+                <field name="ignored" string="Diabaikan"/>
+                <button name="action_open_create_po_wizard" type="object" string="Buat Draf PO"
+                        class="btn-primary"
+                        invisible="ignored or purchase_order_id"
+                        groups="warkop.group_purchasing_manager"/>
+                <button name="action_open_ignore_wizard" type="object" string="Abaikan"
+                        class="btn-secondary"
+                        invisible="ignored or purchase_order_id"
+                        groups="warkop.group_purchasing_manager"/>
             </tree>
+        </field>
+    </record>
+
+    <record id="view_warkop_purchase_recommendation_form" model="ir.ui.view">
+        <field name="name">warkop.purchase.recommendation.form</field>
+        <field name="model">warkop.purchase.recommendation</field>
+        <field name="arch" type="xml">
+            <form create="0" edit="0">
+                <header>
+                    <button name="action_open_create_po_wizard" type="object" string="Buat Draf PO"
+                            class="btn-primary"
+                            invisible="ignored or purchase_order_id"
+                            groups="warkop.group_purchasing_manager"/>
+                    <button name="action_open_ignore_wizard" type="object" string="Abaikan"
+                            invisible="ignored or purchase_order_id"
+                            groups="warkop.group_purchasing_manager"/>
+                    <button name="action_open_calculate_wizard" type="object"
+                            string="Hitung Rekomendasi"
+                            groups="warkop.group_purchasing_manager"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <div class="alert alert-secondary" role="alert" invisible="not ignored">
+                        <strong>Rekomendasi Diabaikan:</strong>
+                        <field name="ignore_reason" readonly="1"/>
+                    </div>
+                    <group>
+                        <group string="Informasi Umum">
+                            <field name="branch_id" string="Cabang"/>
+                            <field name="product_id" string="Bahan Baku"/>
+                            <field name="uom_id" string="Satuan Stok"/>
+                            <field name="purchase_uom_name" string="Satuan Beli"/>
+                            <field name="purchase_uom_qty" string="Isi Satuan Beli"/>
+                            <field name="purchase_order_id" string="Draf PO Terkait"
+                                   invisible="not purchase_order_id"/>
+                        </group>
+                        <group string="Dasar Periode">
+                            <field name="reference_date" string="Tanggal Acuan"/>
+                            <field name="history_days" string="Periode Riwayat (Hari)"/>
+                            <field name="planning_days" string="Periode Perencanaan (Hari)"/>
+                            <field name="last_import_at" string="Waktu Impor Terakhir"/>
+                            <field name="ignored" string="Diabaikan"/>
+                        </group>
+                    </group>
+                    <group string="Rincian Perhitungan Rekomendasi">
+                        <group>
+                            <field name="projected_usage" string="Proyeksi Pemakaian"/>
+                            <field name="safety_stock" string="Safety Stock"/>
+                            <field name="available_stock" string="Stok Tersedia"/>
+                            <field name="open_orders" string="Pesanan Terbuka"/>
+                        </group>
+                        <group>
+                            <field name="recommended_qty" string="Kuantitas Rekomendasi (Q)"/>
+                            <field name="recommended_stock_qty" string="Kuantitas Dibulatkan (Satuan Stok)"/>
+                            <field name="purchase_qty" string="Kuantitas Beli (Satuan Beli)"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
         </field>
     </record>
 
@@ -238,14 +330,20 @@
         <field name="model">warkop.purchase.order</field>
         <field name="arch" type="xml">
             <tree>
-                <field name="name"/>
-                <field name="branch_id"/>
-                <field name="product_id"/>
-                <field name="vendor_id"/>
-                <field name="quantity"/>
-                <field name="unit_price"/>
-                <field name="amount"/>
-                <field name="state"/>
+                <field name="name" string="Nomor PO"/>
+                <field name="branch_id" string="Cabang"/>
+                <field name="product_id" string="Bahan Baku"/>
+                <field name="vendor_id" string="Pemasok"/>
+                <field name="quantity" string="Kuantitas Beli"/>
+                <field name="purchase_uom_name" string="Satuan Beli"/>
+                <field name="unit_price" string="Harga Satuan Beli"/>
+                <field name="amount" string="Total Nilai PO" sum="Total"/>
+                <field name="currency_id" column_invisible="1"/>
+                <field name="state" string="Status" widget="badge"
+                       decoration-info="state == 'waiting_approval'"
+                       decoration-success="state == 'issued'"
+                       decoration-danger="state == 'rejected'"
+                       decoration-muted="state == 'cancelled'"/>
             </tree>
         </field>
     </record>
@@ -257,26 +355,66 @@
             <form>
                 <header>
                     <button name="action_confirm" type="object" string="Konfirmasi" class="btn-primary"
-                            invisible="state not in ('draft', 'rejected')"/>
-                    <button name="action_approve" type="object" string="Setujui"
-                            invisible="state != 'waiting_approval'"/>
-                    <button name="action_reject" type="object" string="Tolak"
-                            invisible="state != 'waiting_approval'"/>
-                    <field name="state" widget="statusbar"/>
+                            invisible="state not in ('draft', 'rejected')"
+                            groups="warkop.group_purchasing_manager"/>
+                    <button name="action_cancel" type="object" string="Batalkan"
+                            invisible="state != 'draft'"
+                            groups="warkop.group_purchasing_manager"/>
+                    <button name="action_approve" type="object" string="Setujui" class="btn-primary"
+                            invisible="state != 'waiting_approval'"
+                            groups="warkop.group_owner"/>
+                    <button name="action_open_reject_wizard" type="object" string="Tolak"
+                            invisible="state != 'waiting_approval'"
+                            groups="warkop.group_owner"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,waiting_approval,issued"/>
                 </header>
                 <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not rejection_reason">
+                        <strong>Alasan Penolakan:</strong>
+                        <field name="rejection_reason" readonly="1"/>
+                    </div>
                     <group>
-                        <field name="name"/>
-                        <field name="branch_id"/>
-                        <field name="product_id"/>
-                        <field name="vendor_id"/>
-                        <field name="quantity"/>
-                        <field name="unit_price"/>
-                        <field name="amount"/>
-                        <field name="approval_limit"/>
-                        <field name="rejection_reason"/>
+                        <group string="Rincian Pembelian">
+                            <field name="branch_id" string="Cabang"
+                                   readonly="state not in ('draft', 'rejected')"/>
+                            <field name="product_id" string="Bahan Baku"
+                                   readonly="state not in ('draft', 'rejected')"/>
+                            <field name="vendor_id" string="Pemasok"
+                                   readonly="state not in ('draft', 'rejected')"/>
+                            <field name="quantity" string="Kuantitas Beli"
+                                   readonly="state not in ('draft', 'rejected')"/>
+                            <field name="purchase_uom_name" string="Satuan Beli"
+                                   readonly="state not in ('draft', 'rejected')"/>
+                            <field name="purchase_uom_qty" string="Isi Satuan Beli"
+                                   readonly="state not in ('draft', 'rejected')"/>
+                            <field name="stock_qty" string="Total (Satuan Stok)" readonly="1"/>
+                            <field name="uom_id" string="Satuan Stok" readonly="1"/>
+                        </group>
+                        <group string="Nilai dan Persetujuan">
+                            <field name="unit_price" string="Harga Satuan Beli"
+                                   readonly="state not in ('draft', 'rejected')"/>
+                            <field name="amount" string="Total Nilai PO" readonly="1"/>
+                            <field name="approval_limit" string="Batas Persetujuan"
+                                   readonly="state not in ('draft', 'rejected')"/>
+                            <field name="currency_id" invisible="1"/>
+                            <field name="approved_by" string="Disetujui Oleh"
+                                   invisible="not approved_by"/>
+                            <field name="approved_at" string="Waktu Persetujuan"
+                                   invisible="not approved_at"/>
+                        </group>
+                    </group>
+                    <group string="Dasar Rekomendasi" invisible="not recommendation_basis">
+                        <field name="recommendation_basis" nolabel="1" readonly="1"/>
                     </group>
                 </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
             </form>
         </field>
     </record>
@@ -286,10 +424,22 @@
         <field name="model">warkop.sales.import</field>
         <field name="arch" type="xml">
             <tree>
-                <field name="name"/>
-                <field name="branch_id"/>
-                <field name="imported_at"/>
-                <field name="state"/>
+                <header>
+                    <button name="action_open_csv_wizard" type="object"
+                            string="Impor Berkas CSV" class="btn-primary" display="always"
+                            groups="warkop.group_finance_manager"/>
+                </header>
+                <field name="name" string="Nama Batch Impor"/>
+                <field name="branch_id" string="Cabang"/>
+                <field name="filename" string="Nama Berkas CSV"/>
+                <field name="imported_by" string="Diunggah Oleh"/>
+                <field name="imported_at" string="Waktu Impor"/>
+                <field name="success_count" string="Berhasil"/>
+                <field name="duplicate_count" string="Duplikat"/>
+                <field name="error_count" string="Perlu Diperiksa"/>
+                <field name="state" string="Status" widget="badge"
+                       decoration-info="state == 'draft'"
+                       decoration-success="state == 'processed'"/>
             </tree>
         </field>
     </record>
@@ -300,28 +450,57 @@
         <field name="arch" type="xml">
             <form>
                 <header>
-                    <button name="action_process" type="object" string="Proses Impor" class="btn-primary"
-                            invisible="state != 'draft'"/>
-                    <field name="state" widget="statusbar"/>
+                    <button name="action_open_csv_wizard" type="object" string="Impor Berkas CSV"
+                            class="btn-primary"
+                            groups="warkop.group_finance_manager"/>
+                    <button name="action_process" type="object" string="Proses Impor"
+                            class="btn-secondary"
+                            invisible="state != 'draft'"
+                            groups="warkop.group_finance_manager"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,processed"/>
                 </header>
                 <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="state != 'draft'"/></h1>
+                    </div>
                     <group>
-                        <field name="name"/>
-                        <field name="branch_id"/>
-                        <field name="imported_at"/>
+                        <group string="Informasi Batch">
+                            <field name="branch_id" string="Cabang" readonly="state != 'draft'"/>
+                            <field name="filename" string="Nama Berkas CSV"/>
+                            <field name="imported_by" string="Diunggah Oleh"/>
+                            <field name="imported_at" string="Waktu Impor"/>
+                        </group>
+                        <group string="Ringkasan Hasil Impor">
+                            <field name="total_rows" string="Total Baris"/>
+                            <field name="success_count" string="Berhasil"/>
+                            <field name="duplicate_count" string="Duplikat"/>
+                            <field name="error_count" string="Perlu Diperiksa"/>
+                        </group>
                     </group>
-                    <field name="line_ids">
-                        <tree editable="bottom">
-                            <field name="external_ref"/>
-                            <field name="product_id"/>
-                            <field name="sale_date"/>
-                            <field name="shift"/>
-                            <field name="quantity"/>
-                            <field name="total_amount"/>
-                            <field name="payment_method"/>
-                        </tree>
-                    </field>
+                    <notebook>
+                        <page string="Rincian Penjualan">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <tree editable="bottom">
+                                    <field name="external_ref" string="Referensi Transaksi"/>
+                                    <field name="menu_id" string="Menu"/>
+                                    <field name="product_id" string="Produk / Bahan" optional="hide"/>
+                                    <field name="sale_date" string="Tanggal Operasional"/>
+                                    <field name="shift" string="Shift"/>
+                                    <field name="quantity" string="Jumlah Porsi"/>
+                                    <field name="total_amount" string="Total (Rp)"/>
+                                    <field name="payment_method" string="Metode Bayar"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Catatan Hasil Impor" invisible="not import_log">
+                            <field name="import_log" nolabel="1" readonly="1"/>
+                        </page>
+                    </notebook>
                 </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
             </form>
         </field>
     </record>
