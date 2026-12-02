@@ -4,74 +4,99 @@
     <menuitem id="menu_warkop_root"
               name="Warkop H. Mahmud"
               web_icon="stock,static/description/icon.png"
+              groups="warkop.group_operational_staff,warkop.group_purchasing_manager,warkop.group_finance_manager,warkop.group_owner"
               sequence="10"/>
 
     <!-- Menu Inventori -->
     <menuitem id="menu_warkop_inventory"
               name="Inventori"
               parent="menu_warkop_root"
+              groups="warkop.group_operational_staff,warkop.group_purchasing_manager"
               sequence="10"/>
     <menuitem id="menu_warkop_stock_report"
               name="Laporan Stock Opname dan Waste"
               parent="menu_warkop_inventory"
               action="action_warkop_stock_report"
+              groups="warkop.group_operational_staff"
               sequence="1"/>
-    <menuitem id="menu_warkop_stock_verification"
+    <menuitem id="menu_warkop_shift_verification"
               name="Verifikasi Laporan Shift"
               parent="menu_warkop_inventory"
+              groups="warkop.group_team_leader"
+              sequence="2"/>
+    <menuitem id="menu_warkop_stock_verification"
+              name="Verifikasi Laporan Stok"
+              parent="menu_warkop_shift_verification"
               action="action_warkop_stock_verification"
+              groups="warkop.group_team_leader"
+              sequence="1"/>
+    <menuitem id="menu_warkop_cash_verification"
+              name="Verifikasi Laporan Kas"
+              parent="menu_warkop_shift_verification"
+              action="action_warkop_cash_verification"
+              groups="warkop.group_team_leader"
               sequence="2"/>
     <menuitem id="menu_warkop_stock_approval"
               name="Persetujuan Penyesuaian Stok"
               parent="menu_warkop_inventory"
               action="action_warkop_stock_approval"
+              groups="warkop.group_operations_manager"
               sequence="3"/>
     <menuitem id="menu_warkop_balance"
               name="Saldo Stok Cabang"
               parent="menu_warkop_inventory"
               action="action_warkop_stock_balance"
+              groups="warkop.group_team_leader,warkop.group_operations_manager,warkop.group_purchasing_manager"
               sequence="4"/>
 
     <!-- Menu Pengadaan -->
     <menuitem id="menu_warkop_purchase"
               name="Pengadaan"
               parent="menu_warkop_root"
+              groups="warkop.group_purchasing_manager,warkop.group_finance_manager,warkop.group_owner"
               sequence="20"/>
     <menuitem id="menu_warkop_parameters"
               name="Parameter Pengadaan"
               parent="menu_warkop_purchase"
               action="action_warkop_purchase_parameter"
+              groups="warkop.group_purchasing_manager"
               sequence="1"/>
     <menuitem id="menu_warkop_recommendations"
               name="Rekomendasi Pembelian"
               parent="menu_warkop_purchase"
               action="action_warkop_purchase_recommendation"
+              groups="warkop.group_purchasing_manager"
               sequence="2"/>
     <menuitem id="menu_warkop_sales_import"
               name="Impor Penjualan POS"
               parent="menu_warkop_purchase"
               action="action_warkop_sales_import"
+              groups="warkop.group_finance_manager,warkop.group_purchasing_manager"
               sequence="3"/>
     <menuitem id="menu_warkop_orders"
               name="Purchase Order"
               parent="menu_warkop_purchase"
               action="action_warkop_purchase_order"
+              groups="warkop.group_purchasing_manager,warkop.group_owner"
               sequence="4"/>
 
     <!-- Menu Kas -->
     <menuitem id="menu_warkop_cash"
               name="Kas"
               parent="menu_warkop_root"
+              groups="warkop.group_operational_staff,warkop.group_finance_manager"
               sequence="30"/>
     <menuitem id="menu_warkop_closings"
               name="Tutup Kas Shift"
               parent="menu_warkop_cash"
               action="action_warkop_cash_closing"
+              groups="warkop.group_operational_staff,warkop.group_finance_manager"
               sequence="1"/>
     <menuitem id="menu_warkop_consolidation"
               name="Konsolidasi Kas Harian"
               parent="menu_warkop_cash"
               action="action_warkop_cash_consolidation"
+              groups="warkop.group_finance_manager"
               sequence="2"/>
 
     <!-- Menu dan Resep -->
@@ -79,10 +104,12 @@
               name="Menu dan Resep"
               parent="menu_warkop_root"
               action="action_warkop_menu"
+              groups="warkop.group_purchasing_manager"
               sequence="40"/>
     <menuitem id="menu_warkop_menu_analysis"
               name="Analisis HPP dan Margin"
               parent="menu_warkop_root"
               action="action_warkop_menu_analysis"
+              groups="warkop.group_purchasing_manager,warkop.group_finance_manager,warkop.group_owner"
               sequence="50"/>
 </odoo>

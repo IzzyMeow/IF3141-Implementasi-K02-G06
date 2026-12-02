@@ -12,6 +12,7 @@
         "security/ir.model.access.csv",
         "data/sequence.xml",
         "data/seed.xml",
+        "wizards/stock_reason_wizard_views.xml",
         "views/warkop_views.xml",
         "views/menus.xml",
     ],

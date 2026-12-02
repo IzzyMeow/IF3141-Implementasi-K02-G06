@@ -5,11 +5,15 @@
         <field name="model">warkop.stock.report</field>
         <field name="arch" type="xml">
             <tree>
-                <field name="name"/>
-                <field name="branch_id"/>
-                <field name="report_type"/>
-                <field name="report_date"/>
-                <field name="state"/>
+                <field name="name" string="Nomor Laporan"/>
+                <field name="branch_id" string="Cabang"/>
+                <field name="report_type" string="Jenis Laporan"/>
+                <field name="report_date" string="Tanggal Laporan"/>
+                <field name="reported_by" string="Pencatat"/>
+                <field name="state" string="Status" widget="badge"
+                       decoration-info="state in ('submitted', 'waiting_approval')"
+                       decoration-warning="state == 'returned'"
+                       decoration-success="state in ('applied', 'closed')"/>
             </tree>
         </field>
     </record>
@@ -21,33 +25,56 @@
             <form>
                 <header>
                     <button name="action_submit" type="object" string="Ajukan" class="btn-primary"
-                            invisible="state not in ('draft', 'returned')"/>
-                    <button name="action_verify" type="object" string="Verifikasi"
-                            invisible="state != 'submitted'"/>
-                    <button name="action_return" type="object" string="Kembalikan"
-                            invisible="state != 'submitted'"/>
-                    <button name="action_approve_adjustment" type="object" string="Setujui Penyesuaian"
-                            invisible="state != 'waiting_approval'"/>
-                    <button name="action_reject_adjustment" type="object" string="Tolak Penyesuaian"
-                            invisible="state != 'waiting_approval'"/>
-                    <field name="state" widget="statusbar"/>
+                            invisible="state not in ('draft', 'returned')"
+                            groups="warkop.group_operational_staff"/>
+                    <button name="action_verify" type="object" string="Verifikasi" class="btn-primary"
+                            invisible="state != 'submitted'"
+                            groups="warkop.group_team_leader"/>
+                    <button name="action_open_return_wizard" type="object" string="Kembalikan"
+                            invisible="state != 'submitted'"
+                            groups="warkop.group_team_leader"/>
+                    <button name="action_approve_adjustment" type="object" string="Setujui Penyesuaian" class="btn-primary"
+                            invisible="state != 'waiting_approval'"
+                            groups="warkop.group_operations_manager"/>
+                    <button name="action_open_reject_wizard" type="object" string="Tolak Penyesuaian"
+                            invisible="state != 'waiting_approval'"
+                            groups="warkop.group_operations_manager"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,submitted,waiting_approval,applied,closed"/>
                 </header>
                 <sheet>
                     <group>
-                        <field name="name" string="Nomor Laporan"/>
-                        <field name="branch_id" string="Cabang"/>
-                        <field name="report_date" string="Tanggal Laporan"/>
-                        <field name="report_type" string="Jenis Laporan"/>
-                        <field name="reason" string="Alasan"/>
-                        <field name="evidence" string="Bukti"/>
-                        <field name="rejection_reason" string="Alasan Pengembalian" readonly="1"/>
+                        <group>
+                            <field name="name" string="Nomor Laporan"/>
+                            <field name="branch_id" string="Cabang"
+                                   readonly="state not in ('draft', 'returned')"/>
+                            <field name="report_date" string="Tanggal Laporan"
+                                   readonly="state not in ('draft', 'returned')"/>
+                            <field name="report_type" string="Jenis Laporan"
+                                   readonly="state not in ('draft', 'returned')"/>
+                        </group>
+                        <group>
+                            <field name="reported_by" string="Pencatat"/>
+                            <field name="verifier_id" string="Pemeriksa" invisible="not verifier_id"/>
+                            <field name="approver_id" string="Penyetuju" invisible="not approver_id"/>
+                            <field name="reason" string="Alasan"
+                                   readonly="state not in ('draft', 'returned')"/>
+                            <field name="evidence" string="Bukti"
+                                   readonly="state not in ('draft', 'returned')"/>
+                        </group>
                     </group>
-                    <field name="line_ids" string="Rincian Bahan">
+                    <group invisible="not rejection_reason">
+                        <field name="rejection_reason" string="Alasan Pengembalian/Penolakan" readonly="1"/>
+                    </group>
+                    <field name="line_ids" string="Rincian Bahan"
+                           readonly="state not in ('draft', 'returned')">
                         <tree editable="bottom">
                             <field name="product_id" string="Bahan"/>
                             <field name="quantity" string="Kuantitas Fisik/Waste"/>
-                            <field name="recorded_quantity" string="Saldo Tercatat"/>
-                            <field name="difference" string="Selisih"/>
+                            <field name="recorded_quantity" string="Saldo Saat Pengajuan"/>
+                            <field name="difference" string="Selisih Pengajuan"/>
+                            <field name="approved_delta" string="Penyesuaian Diterapkan"
+                                   column_invisible="parent.state != 'applied'"/>
                         </tree>
                     </field>
                 </sheet>
@@ -144,11 +171,11 @@
         <field name="model">warkop.stock.balance</field>
         <field name="arch" type="xml">
             <tree>
-                <field name="branch_id"/>
-                <field name="product_id"/>
-                <field name="quantity"/>
-                <field name="uom_id"/>
-                <field name="last_updated"/>
+                <field name="branch_id" string="Cabang"/>
+                <field name="product_id" string="Bahan"/>
+                <field name="quantity" string="Saldo"/>
+                <field name="uom_id" string="Satuan"/>
+                <field name="last_updated" string="Terakhir Diperbarui"/>
             </tree>
         </field>
     </record>

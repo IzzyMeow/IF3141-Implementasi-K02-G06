@@ -19,3 +19,10 @@ access_warkop_menu_line_user,warkop.menu.line user,model_warkop_menu_line,group_
 access_warkop_cash_finance,warkop.cash.closing finance,model_warkop_cash_closing,group_finance_manager,1,0,0,0
 access_warkop_branch_finance,warkop.branch finance,model_warkop_branch,group_finance_manager,1,0,0,0
 access_warkop_consolidation_line_finance,warkop.cash.consolidation.line finance,model_warkop_cash_consolidation_line,group_finance_manager,1,1,1,1
+access_warkop_branch_purchasing,warkop.branch purchasing,model_warkop_branch,group_purchasing_manager,1,0,0,0
+access_warkop_branch_owner,warkop.branch owner,model_warkop_branch,group_owner,1,0,0,0
+access_warkop_balance_purchasing,warkop.stock.balance purchasing,model_warkop_stock_balance,group_purchasing_manager,1,0,0,0
+access_warkop_balance_owner,warkop.stock.balance owner,model_warkop_stock_balance,group_owner,1,0,0,0
+access_warkop_stock_reason_wizard_tl,warkop.stock.reason.wizard tl,model_warkop_stock_reason_wizard,group_team_leader,1,1,1,1
+access_warkop_stock_reason_wizard_ops,warkop.stock.reason.wizard ops,model_warkop_stock_reason_wizard,group_operations_manager,1,1,1,1
+access_warkop_adjustment_ops,warkop.stock.adjustment ops,model_warkop_stock_adjustment,group_operations_manager,1,0,1,0
