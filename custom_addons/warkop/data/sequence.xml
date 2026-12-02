@@ -6,4 +6,10 @@
         <field name="prefix">STK/</field>
         <field name="padding">5</field>
     </record>
+    <record id="seq_warkop_cash_closing" model="ir.sequence">
+        <field name="name">Warkop Cash Closing</field>
+        <field name="code">warkop.cash.closing</field>
+        <field name="prefix">KAS/</field>
+        <field name="padding">5</field>
+    </record>
 </odoo>

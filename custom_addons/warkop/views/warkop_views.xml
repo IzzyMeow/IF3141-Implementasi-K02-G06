@@ -59,6 +59,25 @@
         </field>
     </record>
 
+    <record id="view_warkop_cash_closing_tree" model="ir.ui.view">
+        <field name="name">warkop.cash.closing.tree</field>
+        <field name="model">warkop.cash.closing</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name" string="Nomor Laporan"/>
+                <field name="branch_id" string="Cabang"/>
+                <field name="closing_date" string="Tanggal Operasional"/>
+                <field name="shift" string="Shift"/>
+                <field name="expected_total" string="Total Penerimaan" sum="Total"/>
+                <field name="reported_by" string="Pencatat"/>
+                <field name="state" string="Status" widget="badge"
+                       decoration-info="state == 'submitted'"
+                       decoration-warning="state == 'returned'"
+                       decoration-success="state == 'verified'"/>
+            </tree>
+        </field>
+    </record>
+
     <record id="view_warkop_cash_closing_form" model="ir.ui.view">
         <field name="name">warkop.cash.closing.form</field>
         <field name="model">warkop.cash.closing</field>
@@ -67,27 +86,55 @@
                 <header>
                     <button name="action_submit" type="object" string="Ajukan" class="btn-primary"
                             invisible="state not in ('draft', 'returned')"/>
-                    <button name="action_verify" type="object" string="Verifikasi"
-                            invisible="state != 'submitted'"/>
+                    <button name="action_verify" type="object" string="Verifikasi" class="btn-primary"
+                            invisible="state != 'submitted'" groups="warkop.group_team_leader"/>
                     <button name="action_return" type="object" string="Kembalikan"
-                            invisible="state != 'submitted'"/>
-                    <field name="state" widget="statusbar"/>
+                            invisible="state != 'submitted'" groups="warkop.group_team_leader"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,verified"/>
                 </header>
                 <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
                     <group>
-                        <field name="name" string="Nomor Laporan"/>
-                        <field name="branch_id" string="Cabang"/>
-                        <field name="closing_date" string="Tanggal Operasional"/>
-                        <field name="shift" string="Shift"/>
-                        <field name="opening_balance" string="Saldo Awal"/>
-                        <field name="cash_counted" string="Tunai Dihitung"/>
-                        <field name="qris_amount" string="Penerimaan QRIS"/>
-                        <field name="debit_amount" string="Penerimaan Debit"/>
-                        <field name="deposit_amount" string="Setoran"/>
-                        <field name="expected_total" string="Total Diharapkan"/>
-                        <field name="rejection_reason" string="Alasan Pengembalian"/>
+                        <group string="Laporan">
+                            <field name="branch_id" string="Cabang"
+                                   readonly="state not in ('draft', 'returned')"/>
+                            <field name="closing_date" string="Tanggal Operasional"
+                                   readonly="state not in ('draft', 'returned')"/>
+                            <field name="shift" string="Shift"
+                                   readonly="state not in ('draft', 'returned')"/>
+                            <field name="reported_by" string="Pencatat"/>
+                            <field name="verifier_id" string="Pemeriksa" invisible="not verifier_id"/>
+                            <field name="verified_at" string="Waktu Verifikasi" invisible="not verified_at"/>
+                        </group>
+                        <group string="Rincian Kas">
+                            <field name="opening_balance" string="Saldo Awal"
+                                   readonly="state not in ('draft', 'returned')"/>
+                            <field name="cash_counted" string="Tunai Dihitung"
+                                   readonly="state not in ('draft', 'returned')"/>
+                            <field name="qris_amount" string="Penerimaan QRIS"
+                                   readonly="state not in ('draft', 'returned')"/>
+                            <field name="debit_amount" string="Penerimaan Debit"
+                                   readonly="state not in ('draft', 'returned')"/>
+                            <field name="deposit_amount" string="Setoran"
+                                   readonly="state not in ('draft', 'returned')"/>
+                            <field name="cash_received" string="Penerimaan Tunai"/>
+                            <field name="expected_total" string="Total Penerimaan Shift"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="rejection_reason" string="Alasan Pengembalian"
+                               readonly="state != 'submitted'"
+                               invisible="state not in ('submitted', 'returned')"
+                               placeholder="Diisi Team Leader sebelum menekan Kembalikan"/>
                     </group>
                 </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
             </form>
         </field>
     </record>
@@ -256,14 +303,18 @@
         <field name="model">warkop.cash.consolidation</field>
         <field name="arch" type="xml">
             <tree>
-                <field name="name"/>
-                <field name="consolidation_date"/>
-                <field name="total_cash"/>
-                <field name="total_qris"/>
-                <field name="total_debit"/>
-                <field name="pos_total"/>
-                <field name="variance"/>
-                <field name="state"/>
+                <field name="name" string="Konsolidasi"/>
+                <field name="consolidation_date" string="Tanggal Operasional"/>
+                <field name="total_cash" string="Tunai"/>
+                <field name="total_qris" string="QRIS"/>
+                <field name="total_debit" string="Debit"/>
+                <field name="total_received" string="Total Penerimaan"/>
+                <field name="pos_total" string="Penjualan POS"/>
+                <field name="variance" string="Selisih"/>
+                <field name="state" string="Status" widget="badge"
+                       decoration-warning="state == 'needs_review'"
+                       decoration-success="state == 'reconciled'"/>
+                <field name="currency_id" column_invisible="1"/>
             </tree>
         </field>
     </record>
@@ -276,24 +327,66 @@
                 <header>
                     <button name="action_post" type="object" string="Konsolidasikan" class="btn-primary"
                             invisible="state != 'draft'"/>
-                    <button name="action_reconcile" type="object" string="Rekonsiliasikan"
-                            invisible="state != 'needs_review'"/>
+                    <button name="action_reconcile" type="object" string="Tandai Direkonsiliasi"
+                            class="btn-primary" invisible="state != 'needs_review'"/>
                     <field name="state" widget="statusbar"/>
                 </header>
                 <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <div class="alert alert-warning" role="alert" invisible="not warning_note">
+                        <field name="warning_note"/>
+                    </div>
                     <group>
-                        <field name="name" string="Nama Konsolidasi"/>
-                        <field name="consolidation_date" string="Tanggal Operasional"/>
-                        <field name="closing_ids" string="Tutup Kas Terverifikasi"/>
-                        <field name="total_cash" string="Total Tunai"/>
-                        <field name="total_qris" string="Total QRIS"/>
-                        <field name="total_debit" string="Total Debit"/>
-                        <field name="total_deposit" string="Total Setoran"/>
-                        <field name="pos_total" string="Total Penjualan POS"/>
-                        <field name="variance" string="Selisih"/>
-                        <field name="reconciliation_note" string="Penjelasan Selisih"/>
+                        <group>
+                            <field name="consolidation_date" string="Tanggal Operasional"
+                                   readonly="state != 'draft'"/>
+                            <field name="move_name" string="Nomor Jurnal" invisible="not move_name"/>
+                            <field name="currency_id" invisible="1"/>
+                        </group>
+                        <group>
+                            <field name="total_cash" string="Penerimaan Tunai"/>
+                            <field name="total_qris" string="Penerimaan QRIS"/>
+                            <field name="total_debit" string="Penerimaan Debit"/>
+                            <field name="total_deposit" string="Total Setoran"/>
+                            <field name="total_received" string="Total Penerimaan"/>
+                            <field name="pos_total" string="Total Penjualan POS"/>
+                            <field name="variance" string="Selisih"/>
+                        </group>
                     </group>
+                    <notebook>
+                        <page string="Rincian per Cabang dan Shift">
+                            <field name="line_ids">
+                                <tree decoration-muted="status != 'included'"
+                                      decoration-danger="status == 'included' and variance != 0">
+                                    <field name="branch_id" string="Cabang"/>
+                                    <field name="shift" string="Shift"/>
+                                    <field name="closing_id" string="Laporan"/>
+                                    <field name="status" string="Status"/>
+                                    <field name="cash_received" string="Tunai"/>
+                                    <field name="qris_amount" string="QRIS"/>
+                                    <field name="debit_amount" string="Debit"/>
+                                    <field name="received_total" string="Penerimaan"/>
+                                    <field name="pos_cash" string="POS Tunai" optional="hide"/>
+                                    <field name="pos_qris" string="POS QRIS" optional="hide"/>
+                                    <field name="pos_debit" string="POS Debit" optional="hide"/>
+                                    <field name="pos_total" string="Penjualan POS"/>
+                                    <field name="variance" string="Selisih"/>
+                                    <field name="currency_id" column_invisible="1"/>
+                                </tree>
+                            </field>
+                        </page>
+                        <page string="Penjelasan Selisih" invisible="state == 'draft'">
+                            <field name="reconciliation_note" readonly="state != 'needs_review'"
+                                   placeholder="Jelaskan penyebab selisih sebelum menandai Direkonsiliasi"/>
+                        </page>
+                    </notebook>
                 </sheet>
+                <div class="oe_chatter">
+                    <field name="message_follower_ids"/>
+                    <field name="message_ids"/>
+                </div>
             </form>
         </field>
     </record>
@@ -389,6 +482,12 @@
         <field name="name">Tutup Kas Shift</field>
         <field name="res_model">warkop.cash.closing</field>
         <field name="view_mode">tree,form</field>
+    </record>
+    <record id="action_warkop_cash_verification" model="ir.actions.act_window">
+        <field name="name">Verifikasi Laporan Kas</field>
+        <field name="res_model">warkop.cash.closing</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('state', '=', 'submitted')]</field>
     </record>
     <record id="action_warkop_cash_consolidation" model="ir.actions.act_window">
         <field name="name">Konsolidasi Kas Harian</field>

@@ -16,3 +16,6 @@ access_warkop_cash_user,warkop.cash.closing user,model_warkop_cash_closing,group
 access_warkop_consolidation_user,warkop.cash.consolidation user,model_warkop_cash_consolidation,group_finance_manager,1,1,1,0
 access_warkop_menu_user,warkop.menu user,model_warkop_menu,group_purchasing_manager,1,1,1,0
 access_warkop_menu_line_user,warkop.menu.line user,model_warkop_menu_line,group_purchasing_manager,1,1,1,0
+access_warkop_cash_finance,warkop.cash.closing finance,model_warkop_cash_closing,group_finance_manager,1,0,0,0
+access_warkop_branch_finance,warkop.branch finance,model_warkop_branch,group_finance_manager,1,0,0,0
+access_warkop_consolidation_line_finance,warkop.cash.consolidation.line finance,model_warkop_cash_consolidation_line,group_finance_manager,1,1,1,1
