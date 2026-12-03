@@ -105,7 +105,7 @@
     </record>
     <record id="rm005" model="product.template">
         <field name="name">Susu Kental Manis (Kaleng)</field><field name="type">consu</field>
-        <field name="standard_price">250</field><field name="uom_id" ref="uom.product_uom_gram"/>
+        <field name="standard_price">35</field><field name="uom_id" ref="uom.product_uom_gram"/>
         <field name="uom_po_id" ref="uom.product_uom_gram"/>
     </record>
     <record id="rm006" model="product.template">
@@ -115,7 +115,7 @@
     </record>
     <record id="rm007" model="product.template">
         <field name="name">Minyak Goreng</field><field name="type">consu</field>
-        <field name="standard_price">17</field><field name="uom_id" ref="uom.product_uom_litre"/>
+        <field name="standard_price">17000</field><field name="uom_id" ref="uom.product_uom_litre"/>
         <field name="uom_po_id" ref="uom.product_uom_litre"/>
     </record>
     <record id="rm008" model="product.template">
