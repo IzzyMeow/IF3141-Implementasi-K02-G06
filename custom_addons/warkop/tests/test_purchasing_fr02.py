@@ -1186,3 +1186,32 @@ class TestPurchasingFR02(TransactionCase):
         with Form(imp_wiz.batch_id.with_user(self.purchasing_manager)) as pm_batch_form:
             self.assertEqual(pm_batch_form.state, "processed")
 
+    def test_fr02_nolabel_text_fields_full_width_in_groups(self):
+        """Regression test: nolabel Text fields inside 2-column groups must span full width."""
+        import xml.etree.ElementTree as ET
+
+        checks = [
+            ("warkop.view_warkop_purchase_order_form", "recommendation_basis"),
+            ("warkop.view_warkop_sales_import_wizard_form", "result_summary"),
+        ]
+        for xmlid, field_name in checks:
+            view = self.env.ref(xmlid)
+            root = ET.fromstring(view.arch_db)
+            nodes = root.findall(f".//group/field[@name='{field_name}']")
+            self.assertTrue(
+                nodes,
+                f"Expected field '{field_name}' inside a <group> in {xmlid}",
+            )
+            for node in nodes:
+                self.assertEqual(
+                    node.attrib.get("nolabel"),
+                    "1",
+                    f"Expected nolabel='1' on {field_name} in {xmlid}",
+                )
+                self.assertEqual(
+                    node.attrib.get("colspan"),
+                    "2",
+                    f"Field '{field_name}' in {xmlid} must set colspan='2' to avoid narrow label-column wrapping",
+                )
+
+
