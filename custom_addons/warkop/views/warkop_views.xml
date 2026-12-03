@@ -603,13 +603,14 @@
         <field name="model">warkop.menu</field>
         <field name="arch" type="xml">
             <tree>
-                <field name="name"/>
-                <field name="pos_code"/>
-                <field name="sale_price"/>
-                <field name="hpp"/>
-                <field name="margin_amount"/>
-                <field name="margin_percent"/>
-                <field name="state"/>
+                <field name="name" string="Nama Menu"/>
+                <field name="pos_code" string="Kode Menu Olsera"/>
+                <field name="sale_price" string="Harga Jual"/>
+                <field name="hpp" string="HPP"/>
+                <field name="margin_amount" string="Margin (Rp)"/>
+                <field name="margin_percent" string="Margin (%)"/>
+                <field name="last_calculated_at" string="Terakhir Dihitung"/>
+                <field name="state" string="Status"/>
             </tree>
         </field>
     </record>
@@ -638,10 +639,12 @@
                         <field name="hpp" string="HPP"/>
                         <field name="margin_amount" string="Margin Nominal"/>
                         <field name="margin_percent" string="Margin Persentase"/>
+                        <field name="last_calculated_at" string="Terakhir Dihitung" readonly="1"/>
                     </group>
                     <field name="line_ids" string="Resep Menu">
                         <tree editable="bottom">
                             <field name="product_id" string="Bahan"/>
+                            <field name="product_uom_category_id" column_invisible="1"/>
                             <field name="quantity" string="Takaran"/>
                             <field name="uom_id" string="Satuan"/>
                             <field name="waste_percent" string="Waste (%)"/>
@@ -673,6 +676,8 @@
                         </group>
                         <group string="Skenario Simulasi">
                             <field name="simulated_sale_price"/>
+                            <field name="ingredient_line_id"/>
+                            <field name="simulated_ingredient_price" invisible="not ingredient_line_id"/>
                             <field name="simulated_hpp"/>
                         </group>
                     </group>
@@ -794,6 +799,11 @@
     <record id="action_warkop_menu_analysis" model="ir.actions.act_window">
         <field name="name">Analisis HPP dan Margin</field>
         <field name="res_model">warkop.menu</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+    <record id="action_warkop_ingredient_prices" model="ir.actions.act_window">
+        <field name="name">Harga Bahan</field>
+        <field name="res_model">product.supplierinfo</field>
         <field name="view_mode">tree,form</field>
     </record>
 </odoo>
