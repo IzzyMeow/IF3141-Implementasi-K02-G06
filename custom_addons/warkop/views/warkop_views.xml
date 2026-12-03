@@ -429,6 +429,7 @@
                 <field name="hpp"/>
                 <field name="margin_amount"/>
                 <field name="margin_percent"/>
+                <field name="last_calculated_at"/>
                 <field name="state"/>
             </tree>
         </field>
@@ -441,7 +442,7 @@
             <form>
                 <header>
                     <button name="action_recalculate" type="object"
-                            string="Hitung Ulang HPP" class="btn-primary"
+                            string="Hitung HPP" class="btn-primary"
                             groups="warkop.group_purchasing_manager"/>
                     <button name="action_open_margin_wizard" type="object"
                             string="Simulasi Margin" class="btn-secondary"
@@ -454,17 +455,21 @@
                         <field name="name" string="Nama Menu"/>
                         <field name="pos_code" string="Kode Menu Olsera" placeholder="Contoh: MN001"/>
                         <field name="sale_price" string="Harga Jual"/>
-                        <field name="waste_percent" string="Toleransi Waste Menu (%)"/>
                         <field name="hpp" string="HPP"/>
                         <field name="margin_amount" string="Margin Nominal"/>
                         <field name="margin_percent" string="Margin Persentase"/>
+                        <field name="last_calculated_at" string="Waktu Hitung HPP" readonly="1"/>
                     </group>
                     <field name="line_ids" string="Resep Menu">
                         <tree editable="bottom">
                             <field name="product_id" string="Bahan"/>
                             <field name="quantity" string="Takaran"/>
-                            <field name="uom_id" string="Satuan"/>
+                            <field name="uom_category_id" invisible="1"/>
+                            <field name="uom_id" string="Satuan"
+                                   domain="[('category_id', '=', uom_category_id)]"/>
                             <field name="waste_percent" string="Waste (%)"/>
+                            <field name="supplierinfo_id" string="Dasar Harga"
+                                   groups="warkop.group_purchasing_manager"/>
                             <field name="unit_cost" string="Harga Satuan"/>
                             <field name="subtotal_cost" string="Subtotal HPP"/>
                         </tree>
@@ -474,37 +479,6 @@
                     <field name="message_follower_ids"/>
                     <field name="message_ids"/>
                 </div>
-            </form>
-        </field>
-    </record>
-
-    <record id="view_warkop_margin_simulation_wizard_form" model="ir.ui.view">
-        <field name="name">warkop.margin.simulation.wizard.form</field>
-        <field name="model">warkop.margin.simulation.wizard</field>
-        <field name="arch" type="xml">
-            <form string="Simulasi Margin Menu">
-                <sheet>
-                    <group>
-                        <group string="Kondisi Saat Ini">
-                            <field name="menu_id"/>
-                            <field name="current_sale_price"/>
-                            <field name="current_hpp"/>
-                            <field name="current_margin_percent"/>
-                        </group>
-                        <group string="Skenario Simulasi">
-                            <field name="simulated_sale_price"/>
-                            <field name="simulated_hpp"/>
-                        </group>
-                    </group>
-                    <group string="Hasil Proyeksi">
-                        <field name="projected_margin_amount"/>
-                        <field name="projected_margin_percent"/>
-                        <field name="margin_diff_percent"/>
-                    </group>
-                </sheet>
-                <footer>
-                    <button string="Tutup" special="cancel" class="btn-secondary"/>
-                </footer>
             </form>
         </field>
     </record>
@@ -615,5 +589,11 @@
         <field name="name">Analisis HPP dan Margin</field>
         <field name="res_model">warkop.menu</field>
         <field name="view_mode">tree,form</field>
+    </record>
+    <record id="action_warkop_supplier_prices" model="ir.actions.act_window">
+        <field name="name">Harga Bahan</field>
+        <field name="res_model">product.supplierinfo</field>
+        <field name="view_mode">tree,form</field>
+        <field name="domain">[('product_tmpl_id', '!=', False)]</field>
     </record>
 </odoo>

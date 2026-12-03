@@ -1,3 +1,5 @@
+from datetime import date
+
 from odoo import _, api, fields, models
 from odoo.exceptions import AccessError, UserError, ValidationError
 
@@ -13,17 +15,23 @@ class WarkopMenu(models.Model):
         required=True,
         copy=False,
         index=True,
-        help="Kode unik menu pada POS Olsera yang digunakan untuk pencocokan impor CSV.",
+        help=(
+            "Kode unik menu pada POS Olsera yang digunakan untuk pencocokan impor CSV."
+        ),
     )
     sale_price = fields.Float(required=True, tracking=True)
-    waste_percent = fields.Float(string="Toleransi Waste Menu (%)", default=0)
     line_ids = fields.One2many("warkop.menu.line", "menu_id", string="Komposisi Resep")
-    hpp = fields.Float(string="HPP", compute="_compute_cost", store=True)
-    margin_amount = fields.Float(string="Margin (Rp)", compute="_compute_cost", store=True)
-    margin_percent = fields.Float(string="Margin (%)", compute="_compute_cost", store=True)
+    hpp = fields.Float(string="HPP", tracking=True)
+    margin_amount = fields.Float(string="Margin (Rp)", tracking=True)
+    margin_percent = fields.Float(string="Margin (%)", tracking=True)
+    last_calculated_at = fields.Datetime(
+        string="Waktu Hitung HPP", readonly=True, tracking=True
+    )
     state = fields.Selection([
-        ("incomplete", "Incomplete"), ("needs_recalculation", "Needs Recalculation"),
-        ("calculated", "Calculated"), ("inactive", "Inactive"),
+        ("incomplete", "Belum Lengkap"),
+        ("needs_recalculation", "Perlu Dihitung Ulang"),
+        ("calculated", "Terhitung"),
+        ("inactive", "Nonaktif"),
     ], default="incomplete", tracking=True)
 
     _sql_constraints = [
@@ -31,68 +39,93 @@ class WarkopMenu(models.Model):
          "Kode Menu Olsera harus unik dan tidak boleh sama dengan menu lain!"),
     ]
 
-    @api.depends(
-        "line_ids.quantity",
-        "line_ids.waste_percent",
-        "line_ids.product_id",
-        "line_ids.subtotal_cost",
-        "waste_percent",
-        "sale_price",
-    )
-    def _compute_cost(self):
-        for menu in self:
-            base_cost = sum(line.subtotal_cost for line in menu.line_ids)
-            menu.hpp = base_cost * (1 + menu.waste_percent / 100.0)
-            menu.margin_amount = menu.sale_price - menu.hpp
-            menu.margin_percent = (
-                menu.margin_amount / menu.sale_price * 100.0 if menu.sale_price else 0.0
-            )
-            if not menu.line_ids or any(
-                not line.product_id or line.quantity <= 0 for line in menu.line_ids
-            ):
-                menu.state = "incomplete"
-            elif menu.state not in ("inactive", "needs_recalculation"):
-                menu.state = "calculated"
-
     def action_recalculate(self):
         if not self.env.user.has_group("warkop.group_purchasing_manager"):
-            raise AccessError(_("Only the Purchasing Manager can recalculate menu cost."))
-        self._compute_cost()
+            raise AccessError(
+                _("Only the Purchasing Manager can recalculate menu cost.")
+            )
         for menu in self:
-            if menu.state == "needs_recalculation":
-                menu.state = "calculated" if menu.line_ids else "incomplete"
+            menu.ensure_one()
+            complete = bool(menu.line_ids) and all(
+                line.quantity > 0
+                and line.uom_id
+                and line.supplierinfo_id
+                and line.unit_cost > 0
+                for line in menu.line_ids
+            )
+            hpp = sum(line.subtotal_cost for line in menu.line_ids) if complete else 0.0
+            menu.write({
+                "hpp": hpp,
+                "margin_amount": menu.sale_price - hpp if complete else 0.0,
+                "margin_percent": (
+                    (menu.sale_price - hpp) / menu.sale_price * 100.0
+                    if complete and menu.sale_price
+                    else 0.0
+                ),
+                "last_calculated_at": fields.Datetime.now(),
+                "state": (
+                    "inactive" if menu.state == "inactive"
+                    else "calculated" if complete
+                    else "incomplete"
+                ),
+            })
 
     def write(self, vals):
-        recalculation_fields = {"sale_price", "waste_percent", "line_ids"}
-        should_mark = bool(recalculation_fields.intersection(vals)) and "state" not in vals
+        recalculation_fields = {"sale_price", "line_ids"}
+        should_mark = (
+            bool(recalculation_fields.intersection(vals)) and "state" not in vals
+        )
         result = super().write(vals)
         if should_mark:
-            menus_to_mark = self.filtered(
-                lambda menu: menu.state != "inactive" and menu.line_ids
-            )
-            if menus_to_mark:
-                super(WarkopMenu, menus_to_mark).write(
-                    {"state": "needs_recalculation"}
-                )
+            self._mark_cost_state()
         return result
 
-    @api.constrains("sale_price", "waste_percent")
+    @api.constrains("sale_price")
     def _check_menu_values(self):
         for menu in self:
-            if menu.sale_price <= 0 or menu.waste_percent < 0:
-                raise ValidationError(_("Sale price must be positive and waste cannot be negative."))
+            if menu.sale_price <= 0:
+                raise ValidationError(_("Sale price must be positive."))
+
+    def _mark_cost_state(self):
+        active_menus = self.filtered(lambda menu: menu.state != "inactive")
+        incomplete = active_menus.filtered(lambda menu: not menu.line_ids)
+        needing_recalculation = active_menus - incomplete
+        if incomplete:
+            incomplete.write({"state": "incomplete"})
+        if needing_recalculation:
+            needing_recalculation.write({"state": "needs_recalculation"})
 
     def action_simulate_margin(
-        self, hypothetical_sale_price=None, hypothetical_unit_cost=None
+        self,
+        hypothetical_sale_price=None,
+        component_line=None,
+        hypothetical_unit_cost=None,
     ):
         if not self.env.user.has_group("warkop.group_purchasing_manager"):
-            raise AccessError(_("Only the Purchasing Manager can simulate menu margin."))
+            raise AccessError(
+                _("Only the Purchasing Manager can simulate menu margin.")
+            )
         self.ensure_one()
         sale_price = (
-            self.sale_price if hypothetical_sale_price is None else hypothetical_sale_price
+            self.sale_price
+            if hypothetical_sale_price is None
+            else hypothetical_sale_price
         )
-        hpp = self.hpp if hypothetical_unit_cost is None else hypothetical_unit_cost
-        if sale_price <= 0 or hpp < 0:
+        hpp = self.hpp
+        if hypothetical_unit_cost is not None and not component_line:
+            raise UserError(_("Select one ingredient before simulating its price."))
+        if component_line:
+            component_line.ensure_one()
+            if component_line.menu_id != self:
+                raise UserError(_("The selected ingredient must belong to this menu."))
+            if hypothetical_unit_cost is None or hypothetical_unit_cost <= 0:
+                raise UserError(_("Simulation values are invalid."))
+            hpp += (
+                component_line.quantity
+                * (1 + component_line.waste_percent / 100.0)
+                * (hypothetical_unit_cost - component_line.unit_cost)
+            )
+        if sale_price <= 0:
             raise UserError(_("Simulation values are invalid."))
         return {
             "hpp": hpp,
@@ -102,7 +135,9 @@ class WarkopMenu(models.Model):
 
     def action_open_margin_wizard(self):
         if not self.env.user.has_group("warkop.group_purchasing_manager"):
-            raise AccessError(_("Only the Purchasing Manager can simulate menu margin."))
+            raise AccessError(
+                _("Only the Purchasing Manager can simulate menu margin.")
+            )
         self.ensure_one()
         return {
             "name": _("Simulasi Margin: %s") % self.name,
@@ -113,7 +148,6 @@ class WarkopMenu(models.Model):
             "context": {
                 "default_menu_id": self.id,
                 "default_simulated_sale_price": self.sale_price,
-                "default_simulated_hpp": self.hpp,
             },
         }
 
@@ -126,106 +160,171 @@ class WarkopMenuLine(models.Model):
     product_id = fields.Many2one("product.product", required=True, string="Bahan Baku")
     quantity = fields.Float(required=True, string="Takaran")
     waste_percent = fields.Float(string="Waste (%)", default=0.0)
-    uom_id = fields.Many2one(related="product_id.uom_id", readonly=True, string="Satuan")
-    unit_cost = fields.Float(
-        related="product_id.standard_price", readonly=True, string="Harga Satuan"
+    uom_id = fields.Many2one("uom.uom", required=True, string="Satuan")
+    uom_category_id = fields.Many2one(
+        related="product_id.uom_id.category_id", readonly=True
     )
+    supplierinfo_id = fields.Many2one(
+        "product.supplierinfo", compute="_compute_supplierinfo", string="Dasar Harga"
+    )
+    unit_cost = fields.Float(compute="_compute_unit_cost", string="Harga Satuan")
     subtotal_cost = fields.Float(
-        string="Subtotal HPP", compute="_compute_subtotal_cost", store=True
+        string="Subtotal HPP", compute="_compute_subtotal_cost"
     )
 
-    @api.depends("quantity", "waste_percent", "product_id.standard_price")
+    @api.onchange("product_id")
+    def _onchange_product_id(self):
+        if self.product_id:
+            self.uom_id = self.product_id.uom_id
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        for vals in vals_list:
+            if vals.get("product_id") and not vals.get("uom_id"):
+                product = self.env["product.product"].browse(vals["product_id"])
+                vals["uom_id"] = product.uom_id.id
+        lines = super().create(vals_list)
+        lines._mark_menus_for_recalculation()
+        return lines
+
+    @api.depends("product_id", "quantity", "uom_id")
+    def _compute_supplierinfo(self):
+        today = fields.Date.context_today(self)
+        supplierinfo_model = self.env["product.supplierinfo"].sudo()
+        for line in self:
+            line.supplierinfo_id = False
+            if not line.product_id:
+                continue
+            candidates = supplierinfo_model.search([
+                ("product_tmpl_id", "=", line.product_id.product_tmpl_id.id),
+                ("product_id", "in", [False, line.product_id.id]),
+                ("company_id", "in", [False, self.env.company.id]),
+            ])
+            for candidate in sorted(
+                candidates,
+                key=lambda seller: (
+                    seller.product_id == line.product_id,
+                    seller.company_id == self.env.company,
+                    seller.date_start or date.min,
+                    seller.id,
+                ),
+                reverse=True,
+            ):
+                if candidate.date_start and candidate.date_start > today:
+                    continue
+                if candidate.date_end and candidate.date_end < today:
+                    continue
+                if candidate.price <= 0:
+                    continue
+                supplier_uom = (
+                    candidate.product_uom
+                    or line.product_id.uom_po_id
+                    or line.product_id.uom_id
+                )
+                if (
+                    line.uom_id
+                    and supplier_uom.category_id == line.uom_id.category_id
+                ):
+                    line.supplierinfo_id = candidate
+                    break
+
+    @api.depends(
+        "supplierinfo_id",
+        "supplierinfo_id.price",
+        "supplierinfo_id.currency_id",
+        "supplierinfo_id.product_uom",
+        "uom_id",
+    )
+    def _compute_unit_cost(self):
+        for line in self:
+            seller = line.supplierinfo_id.sudo()
+            if not seller or not line.uom_id:
+                line.unit_cost = 0.0
+                continue
+            supplier_uom = (
+                seller.product_uom
+                or line.product_id.uom_po_id
+                or line.product_id.uom_id
+            )
+            company_currency = self.env.company.currency_id
+            price = seller.currency_id._convert(
+                seller.price,
+                company_currency,
+                self.env.company,
+                fields.Date.context_today(line),
+            )
+            line.unit_cost = supplier_uom._compute_price(price, line.uom_id)
+
+    @api.depends("quantity", "waste_percent", "unit_cost")
     def _compute_subtotal_cost(self):
         for line in self:
             effective_qty = line.quantity * (1 + line.waste_percent / 100.0)
-            line.subtotal_cost = effective_qty * line.product_id.standard_price
+            line.subtotal_cost = effective_qty * line.unit_cost
 
-    @api.constrains("quantity", "waste_percent")
+    @api.constrains("quantity", "waste_percent", "product_id", "uom_id")
     def _check_quantity(self):
         for line in self:
             if line.quantity <= 0:
                 raise ValidationError(_("Recipe quantity must be positive."))
             if line.waste_percent < 0:
                 raise ValidationError(_("Recipe line waste cannot be negative."))
+            if line.uom_id.category_id != line.product_id.uom_id.category_id:
+                raise ValidationError(
+                    _("Recipe and ingredient units must use the same category.")
+                )
 
     def _mark_menus_for_recalculation(self):
-        self.mapped("menu_id").filtered(
-            lambda menu: menu.state != "inactive" and menu.line_ids
-        ).write({"state": "needs_recalculation"})
-
-    @api.model_create_multi
-    def create(self, vals_list):
-        lines = super().create(vals_list)
-        lines._mark_menus_for_recalculation()
-        return lines
+        self.mapped("menu_id")._mark_cost_state()
+        self.invalidate_recordset(["supplierinfo_id", "unit_cost", "subtotal_cost"])
 
     def write(self, vals):
+        old_menus = self.mapped("menu_id")
         result = super().write(vals)
-        self._mark_menus_for_recalculation()
+        (old_menus | self.mapped("menu_id"))._mark_cost_state()
+        self.invalidate_recordset(["supplierinfo_id", "unit_cost", "subtotal_cost"])
         return result
 
     def unlink(self):
         menus = self.mapped("menu_id")
         result = super().unlink()
-        menus.filtered(
-            lambda menu: menu.state != "inactive" and menu.line_ids
-        ).write(
-            {"state": "needs_recalculation"}
-        )
+        menus._mark_cost_state()
         return result
 
 
-class ProductProduct(models.Model):
-    _inherit = "product.product"
+class ProductSupplierInfo(models.Model):
+    _inherit = "product.supplierinfo"
+
+    def _mark_menu_costs_for_recalculation(self):
+        product_ids = self.mapped("product_id").ids
+        template_ids = self.mapped("product_tmpl_id").ids
+        lines = self.env["warkop.menu.line"].sudo().search([
+            "|",
+            ("product_id", "in", product_ids),
+            ("product_id.product_tmpl_id", "in", template_ids),
+        ])
+        lines.invalidate_recordset(["supplierinfo_id", "unit_cost", "subtotal_cost"])
+        lines.mapped("menu_id")._mark_cost_state()
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        supplierinfos = super().create(vals_list)
+        supplierinfos._mark_menu_costs_for_recalculation()
+        return supplierinfos
 
     def write(self, vals):
-        menus_to_mark = self.env["warkop.menu"]
-        if "standard_price" in vals:
-            menus_to_mark = self.env["warkop.menu"].sudo().search([
-                ("line_ids.product_id", "in", self.ids),
-                ("state", "!=", "inactive"),
-            ])
-
+        self._mark_menu_costs_for_recalculation()
         result = super().write(vals)
-        if menus_to_mark:
-            menus_to_mark.write({"state": "needs_recalculation"})
+        self._mark_menu_costs_for_recalculation()
         return result
 
-
-class WarkopMarginSimulationWizard(models.TransientModel):
-    _name = "warkop.margin.simulation.wizard"
-    _description = "Wizard Simulasi Margin Menu"
-
-    menu_id = fields.Many2one("warkop.menu", string="Menu", required=True, readonly=True)
-    current_sale_price = fields.Float(
-        related="menu_id.sale_price", string="Harga Jual Saat Ini", readonly=True
-    )
-    current_hpp = fields.Float(related="menu_id.hpp", string="HPP Saat Ini", readonly=True)
-    current_margin_percent = fields.Float(
-        related="menu_id.margin_percent", string="Margin Saat Ini (%)", readonly=True
-    )
-    simulated_sale_price = fields.Float(string="Simulasi Harga Jual", required=True)
-    simulated_hpp = fields.Float(string="Simulasi HPP", required=True)
-    projected_margin_amount = fields.Float(
-        string="Proyeksi Margin (Rp)", compute="_compute_projection"
-    )
-    projected_margin_percent = fields.Float(
-        string="Proyeksi Margin (%)", compute="_compute_projection"
-    )
-    margin_diff_percent = fields.Float(
-        string="Selisih Margin (%)", compute="_compute_projection"
-    )
-
-    @api.depends("simulated_sale_price", "simulated_hpp", "current_margin_percent")
-    def _compute_projection(self):
-        for wizard in self:
-            if wizard.simulated_sale_price <= 0 or wizard.simulated_hpp < 0:
-                wizard.projected_margin_amount = 0.0
-                wizard.projected_margin_percent = 0.0
-                wizard.margin_diff_percent = 0.0
-                continue
-            margin_amount = wizard.simulated_sale_price - wizard.simulated_hpp
-            margin_percent = margin_amount / wizard.simulated_sale_price * 100.0
-            wizard.projected_margin_amount = margin_amount
-            wizard.projected_margin_percent = margin_percent
-            wizard.margin_diff_percent = margin_percent - wizard.current_margin_percent
+    def unlink(self):
+        lines = self.env["warkop.menu.line"].sudo().search([
+            "|",
+            ("product_id", "in", self.mapped("product_id").ids),
+            ("product_id.product_tmpl_id", "in", self.mapped("product_tmpl_id").ids),
+        ])
+        menus = lines.mapped("menu_id")
+        result = super().unlink()
+        lines.invalidate_recordset(["supplierinfo_id", "unit_cost", "subtotal_cost"])
+        menus._mark_cost_state()
+        return result
