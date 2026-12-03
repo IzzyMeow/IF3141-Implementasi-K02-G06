@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_warkop_sales_import_wizard_form" model="ir.ui.view">
+        <field name="name">warkop.sales.import.wizard.form</field>
+        <field name="model">warkop.sales.import.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Impor Berkas CSV Penjualan POS">
+                <field name="state" invisible="1"/>
+                <div class="alert alert-info" role="alert" invisible="state != 'upload'">
+                    Unggah berkas CSV ekspor POS Olsera (UTF-8, pemisah koma) dengan urutan kolom:
+                    <code>id_transaksi,no_item,tanggal,shift,kode_menu,jumlah_porsi,total,metode_bayar</code>.
+                </div>
+                <group>
+                    <group string="Data Impor">
+                        <field name="branch_id" readonly="state != 'upload'"/>
+                        <field name="csv_file" filename="csv_filename" invisible="state != 'upload'"/>
+                        <field name="csv_filename" readonly="state != 'upload'" invisible="state != 'result'"/>
+                        <field name="batch_id" readonly="1" invisible="state != 'result' or not batch_id"/>
+                    </group>
+                    <group string="Ringkasan Impor" invisible="state != 'result'">
+                        <field name="total_rows"/>
+                        <field name="success_count"/>
+                        <field name="duplicate_count"/>
+                        <field name="error_count"/>
+                    </group>
+                </group>
+                <group string="Rincian Hasil per Baris" invisible="state != 'result'">
+                    <field name="result_summary" nolabel="1" readonly="1"/>
+                </group>
+                <footer>
+                    <button name="action_import" type="object" string="Proses Impor"
+                            class="btn-primary" invisible="state != 'upload'"/>
+                    <button string="Batal" class="btn-secondary" special="cancel"
+                            invisible="state != 'upload'"/>
+                    <button name="action_open_batch" type="object" string="Lihat Batch Tersimpan"
+                            class="btn-primary" invisible="state != 'result' or not batch_id"/>
+                    <button string="Tutup" class="btn-secondary" special="cancel"
+                            invisible="state != 'result'"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_warkop_sales_import_wizard" model="ir.actions.act_window">
+        <field name="name">Impor Berkas CSV</field>
+        <field name="res_model">warkop.sales.import.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_warkop_purchase_order_reject_wizard_form" model="ir.ui.view">
+        <field name="name">warkop.purchase.order.reject.wizard.form</field>
+        <field name="model">warkop.purchase.order.reject.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Tolak Purchase Order">
+                <group>
+                    <field name="order_id" readonly="1"/>
+                    <field name="reason"
+                           placeholder="Tuliskan alasan penolakan Purchase Order..."/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Tolak PO"
+                            class="btn-primary"/>
+                    <button string="Batal" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>
