@@ -408,7 +408,7 @@
                         </group>
                     </group>
                     <group string="Dasar Rekomendasi" invisible="not recommendation_basis">
-                        <field name="recommendation_basis" nolabel="1" readonly="1"/>
+                        <field name="recommendation_basis" nolabel="1" readonly="1" colspan="2"/>
                     </group>
                 </sheet>
                 <div class="oe_chatter">

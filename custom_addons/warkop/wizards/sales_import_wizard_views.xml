@@ -25,7 +25,7 @@
                     </group>
                 </group>
                 <group string="Rincian Hasil per Baris" invisible="state != 'result'">
-                    <field name="result_summary" nolabel="1" readonly="1"/>
+                    <field name="result_summary" nolabel="1" readonly="1" colspan="2"/>
                 </group>
                 <footer>
                     <button name="action_import" type="object" string="Proses Impor"
