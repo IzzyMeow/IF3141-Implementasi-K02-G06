@@ -15,9 +15,7 @@ class WarkopMenu(models.Model):
         required=True,
         copy=False,
         index=True,
-        help=(
-            "Kode unik menu pada POS Olsera yang digunakan untuk pencocokan impor CSV."
-        ),
+        help="Kode unik menu pada POS Olsera yang digunakan untuk pencocokan impor CSV.",
     )
     sale_price = fields.Float(required=True, tracking=True)
     line_ids = fields.One2many("warkop.menu.line", "menu_id", string="Komposisi Resep")
@@ -27,16 +25,24 @@ class WarkopMenu(models.Model):
     last_calculated_at = fields.Datetime(
         string="Waktu Hitung HPP", readonly=True, tracking=True
     )
-    state = fields.Selection([
-        ("incomplete", "Belum Lengkap"),
-        ("needs_recalculation", "Perlu Dihitung Ulang"),
-        ("calculated", "Terhitung"),
-        ("inactive", "Nonaktif"),
-    ], default="incomplete", tracking=True)
+    state = fields.Selection(
+        [
+            ("incomplete", "Belum Lengkap"),
+            ("needs_recalculation", "Perlu Dihitung Ulang"),
+            ("calculated", "Terhitung"),
+            ("inactive", "Nonaktif"),
+        ],
+        string="Status",
+        default="incomplete",
+        tracking=True,
+    )
 
     _sql_constraints = [
-        ("pos_code_unique", "unique(pos_code)",
-         "Kode Menu Olsera harus unik dan tidak boleh sama dengan menu lain!"),
+        (
+            "pos_code_unique",
+            "unique(pos_code)",
+            "Kode Menu Olsera harus unik dan tidak boleh sama dengan menu lain!",
+        ),
     ]
 
     def action_recalculate(self):
@@ -45,7 +51,6 @@ class WarkopMenu(models.Model):
                 _("Only the Purchasing Manager can recalculate menu cost.")
             )
         for menu in self:
-            menu.ensure_one()
             complete = bool(menu.line_ids) and all(
                 line.quantity > 0
                 and line.uom_id
@@ -54,26 +59,29 @@ class WarkopMenu(models.Model):
                 for line in menu.line_ids
             )
             hpp = sum(line.subtotal_cost for line in menu.line_ids) if complete else 0.0
-            menu.write({
-                "hpp": hpp,
-                "margin_amount": menu.sale_price - hpp if complete else 0.0,
-                "margin_percent": (
-                    (menu.sale_price - hpp) / menu.sale_price * 100.0
-                    if complete and menu.sale_price
-                    else 0.0
-                ),
-                "last_calculated_at": fields.Datetime.now(),
-                "state": (
-                    "inactive" if menu.state == "inactive"
-                    else "calculated" if complete
-                    else "incomplete"
-                ),
-            })
+            menu.write(
+                {
+                    "hpp": hpp,
+                    "margin_amount": menu.sale_price - hpp if complete else 0.0,
+                    "margin_percent": (
+                        (menu.sale_price - hpp) / menu.sale_price * 100.0
+                        if complete and menu.sale_price
+                        else 0.0
+                    ),
+                    "last_calculated_at": fields.Datetime.now(),
+                    "state": (
+                        "inactive"
+                        if menu.state == "inactive"
+                        else "calculated"
+                        if complete
+                        else "incomplete"
+                    ),
+                }
+            )
 
     def write(self, vals):
-        recalculation_fields = {"sale_price", "line_ids"}
-        should_mark = (
-            bool(recalculation_fields.intersection(vals)) and "state" not in vals
+        should_mark = bool({"sale_price", "line_ids"}.intersection(vals)) and (
+            "state" not in vals
         )
         result = super().write(vals)
         if should_mark:
@@ -84,7 +92,7 @@ class WarkopMenu(models.Model):
     def _check_menu_values(self):
         for menu in self:
             if menu.sale_price <= 0:
-                raise ValidationError(_("Sale price must be positive."))
+                raise ValidationError(_("Harga jual harus lebih dari nol."))
 
     def _mark_cost_state(self):
         active_menus = self.filtered(lambda menu: menu.state != "inactive")
@@ -130,7 +138,7 @@ class WarkopMenu(models.Model):
         return {
             "hpp": hpp,
             "margin_amount": sale_price - hpp,
-            "margin_percent": (sale_price - hpp) / sale_price * 100,
+            "margin_percent": (sale_price - hpp) / sale_price * 100.0,
         }
 
     def action_open_margin_wizard(self):
@@ -155,27 +163,39 @@ class WarkopMenu(models.Model):
 class WarkopMenuLine(models.Model):
     _name = "warkop.menu.line"
     _description = "Menu Recipe Line"
+    _rec_name = "product_id"
 
     menu_id = fields.Many2one("warkop.menu", required=True, ondelete="cascade")
     product_id = fields.Many2one("product.product", required=True, string="Bahan Baku")
-    quantity = fields.Float(required=True, string="Takaran")
-    waste_percent = fields.Float(string="Waste (%)", default=0.0)
-    uom_id = fields.Many2one("uom.uom", required=True, string="Satuan")
+    product_uom_category_id = fields.Many2one(
+        related="product_id.uom_id.category_id", readonly=True
+    )
     uom_category_id = fields.Many2one(
         related="product_id.uom_id.category_id", readonly=True
+    )
+    quantity = fields.Float(required=True, string="Takaran")
+    waste_percent = fields.Float(string="Waste (%)", default=0.0)
+    uom_id = fields.Many2one(
+        "uom.uom",
+        required=True,
+        string="Satuan",
+        domain="[('category_id', '=', product_uom_category_id)]",
     )
     supplierinfo_id = fields.Many2one(
         "product.supplierinfo", compute="_compute_supplierinfo", string="Dasar Harga"
     )
-    unit_cost = fields.Float(compute="_compute_unit_cost", string="Harga Satuan")
+    unit_cost = fields.Float(
+        string="Harga Satuan", compute="_compute_unit_cost"
+    )
     subtotal_cost = fields.Float(
         string="Subtotal HPP", compute="_compute_subtotal_cost"
     )
 
     @api.onchange("product_id")
     def _onchange_product_id(self):
-        if self.product_id:
-            self.uom_id = self.product_id.uom_id
+        for line in self:
+            if line.product_id:
+                line.uom_id = line.product_id.uom_id
 
     @api.model_create_multi
     def create(self, vals_list):
@@ -195,11 +215,13 @@ class WarkopMenuLine(models.Model):
             line.supplierinfo_id = False
             if not line.product_id:
                 continue
-            candidates = supplierinfo_model.search([
-                ("product_tmpl_id", "=", line.product_id.product_tmpl_id.id),
-                ("product_id", "in", [False, line.product_id.id]),
-                ("company_id", "in", [False, self.env.company.id]),
-            ])
+            candidates = supplierinfo_model.search(
+                [
+                    ("product_tmpl_id", "=", line.product_id.product_tmpl_id.id),
+                    ("product_id", "in", [False, line.product_id.id]),
+                    ("company_id", "in", [False, self.env.company.id]),
+                ]
+            )
             for candidate in sorted(
                 candidates,
                 key=lambda seller: (
@@ -265,12 +287,15 @@ class WarkopMenuLine(models.Model):
     def _check_quantity(self):
         for line in self:
             if line.quantity <= 0:
-                raise ValidationError(_("Recipe quantity must be positive."))
+                raise ValidationError(_("Takaran bahan pada resep harus lebih dari nol."))
             if line.waste_percent < 0:
-                raise ValidationError(_("Recipe line waste cannot be negative."))
+                raise ValidationError(_("Persentase waste bahan tidak boleh negatif."))
             if line.uom_id.category_id != line.product_id.uom_id.category_id:
                 raise ValidationError(
-                    _("Recipe and ingredient units must use the same category.")
+                    _(
+                        "Satuan resep harus berada pada kategori satuan yang sama "
+                        "dengan bahan baku."
+                    )
                 )
 
     def _mark_menus_for_recalculation(self):
@@ -297,11 +322,13 @@ class ProductSupplierInfo(models.Model):
     def _mark_menu_costs_for_recalculation(self):
         product_ids = self.mapped("product_id").ids
         template_ids = self.mapped("product_tmpl_id").ids
-        lines = self.env["warkop.menu.line"].sudo().search([
-            "|",
-            ("product_id", "in", product_ids),
-            ("product_id.product_tmpl_id", "in", template_ids),
-        ])
+        lines = self.env["warkop.menu.line"].sudo().search(
+            [
+                "|",
+                ("product_id", "in", product_ids),
+                ("product_id.product_tmpl_id", "in", template_ids),
+            ]
+        )
         lines.invalidate_recordset(["supplierinfo_id", "unit_cost", "subtotal_cost"])
         lines.mapped("menu_id")._mark_cost_state()
 
@@ -318,11 +345,13 @@ class ProductSupplierInfo(models.Model):
         return result
 
     def unlink(self):
-        lines = self.env["warkop.menu.line"].sudo().search([
-            "|",
-            ("product_id", "in", self.mapped("product_id").ids),
-            ("product_id.product_tmpl_id", "in", self.mapped("product_tmpl_id").ids),
-        ])
+        lines = self.env["warkop.menu.line"].sudo().search(
+            [
+                "|",
+                ("product_id", "in", self.mapped("product_id").ids),
+                ("product_id.product_tmpl_id", "in", self.mapped("product_tmpl_id").ids),
+            ]
+        )
         menus = lines.mapped("menu_id")
         result = super().unlink()
         lines.invalidate_recordset(["supplierinfo_id", "unit_cost", "subtotal_cost"])

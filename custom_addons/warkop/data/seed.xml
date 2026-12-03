@@ -79,7 +79,7 @@
         <field name="name">Supplier Es Batu Kristal</field><field name="supplier_rank">1</field>
     </record>
     <record id="vendor_vnd05" model="res.partner">
-        <field name="name">Mitra Bahan Kopi Tiam</field><field name="supplier_rank">1</field>
+        <field name="name">Mitra Bahan Roti</field><field name="supplier_rank">1</field>
     </record>
 
     <!-- Raw materials RM-001 through RM-012. Prices are normalized to usage units. -->
@@ -105,7 +105,7 @@
     </record>
     <record id="rm005" model="product.template">
         <field name="name">Susu Kental Manis (Kaleng)</field><field name="type">consu</field>
-        <field name="standard_price">250</field><field name="uom_id" ref="uom.product_uom_gram"/>
+        <field name="standard_price">35</field><field name="uom_id" ref="uom.product_uom_gram"/>
         <field name="uom_po_id" ref="uom.product_uom_gram"/>
     </record>
     <record id="rm006" model="product.template">
@@ -115,7 +115,7 @@
     </record>
     <record id="rm007" model="product.template">
         <field name="name">Minyak Goreng</field><field name="type">consu</field>
-        <field name="standard_price">17</field><field name="uom_id" ref="uom.product_uom_litre"/>
+        <field name="standard_price">17000</field><field name="uom_id" ref="uom.product_uom_litre"/>
         <field name="uom_po_id" ref="uom.product_uom_litre"/>
     </record>
     <record id="rm008" model="product.template">
@@ -124,7 +124,7 @@
         <field name="uom_po_id" ref="uom.product_uom_gram"/>
     </record>
     <record id="rm009" model="product.template">
-        <field name="name">Roti Tawar Kopi Tiam</field><field name="type">consu</field>
+        <field name="name">Roti Tawar</field><field name="type">consu</field>
         <field name="standard_price">1500</field><field name="uom_id" ref="uom.product_uom_unit"/>
         <field name="uom_po_id" ref="uom.product_uom_unit"/>
     </record>
@@ -176,7 +176,7 @@
     <record id="mn003" model="warkop.menu"><field name="name">Nasi Telor Pontianak</field><field name="pos_code">MN003</field><field name="sale_price">20000</field></record>
     <record id="mn004" model="warkop.menu"><field name="name">Nasi Goreng Aceh / Singapura</field><field name="pos_code">MN004</field><field name="sale_price">25000</field></record>
     <record id="mn005" model="warkop.menu"><field name="name">Teh Tarik Dingin / Hangat</field><field name="pos_code">MN005</field><field name="sale_price">12000</field></record>
-    <record id="mn006" model="warkop.menu"><field name="name">Roti Bakar Srikaya Kopi Tiam</field><field name="pos_code">MN006</field><field name="sale_price">15000</field></record>
+    <record id="mn006" model="warkop.menu"><field name="name">Roti Bakar Srikaya</field><field name="pos_code">MN006</field><field name="sale_price">15000</field></record>
     <record id="mn007" model="warkop.menu"><field name="name">Dimsum Ayam Kukus (Isi 4)</field><field name="pos_code">MN007</field><field name="sale_price">18000</field></record>
     <record id="mn001_rm001" model="warkop.menu.line"><field name="menu_id" ref="mn001"/><field name="product_id" search="[('product_tmpl_id', '=', ref('rm001'))]"/><field name="quantity">1</field></record>
     <record id="mn001_rm002" model="warkop.menu.line"><field name="menu_id" ref="mn001"/><field name="product_id" search="[('product_tmpl_id', '=', ref('rm002'))]"/><field name="quantity">1</field></record>

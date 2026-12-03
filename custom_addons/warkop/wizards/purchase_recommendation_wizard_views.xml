@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_warkop_recommendation_calculate_wizard_form" model="ir.ui.view">
+        <field name="name">warkop.recommendation.calculate.wizard.form</field>
+        <field name="model">warkop.recommendation.calculate.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Hitung Rekomendasi Pembelian">
+                <div class="alert alert-info" role="alert">
+                    Pilih cabang untuk menghitung rekomendasi pembelian bahan baku berbasis
+                    riwayat penjualan POS Olsera, komposisi resep menu, saldo stok, dan PO terbuka.
+                </div>
+                <group>
+                    <field name="branch_id"/>
+                    <field name="reference_date"/>
+                </group>
+                <footer>
+                    <button name="action_calculate" type="object" string="Hitung Rekomendasi"
+                            class="btn-primary"/>
+                    <button string="Batal" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_warkop_recommendation_calculate_wizard" model="ir.actions.act_window">
+        <field name="name">Hitung Rekomendasi</field>
+        <field name="res_model">warkop.recommendation.calculate.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <record id="view_warkop_recommendation_create_po_wizard_form" model="ir.ui.view">
+        <field name="name">warkop.recommendation.create.po.wizard.form</field>
+        <field name="model">warkop.recommendation.create.po.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Buat Draf PO dari Rekomendasi">
+                <group>
+                    <group string="Rekomendasi">
+                        <field name="recommendation_id" readonly="1"/>
+                        <field name="branch_id" readonly="1"/>
+                        <field name="product_id" readonly="1"/>
+                        <field name="purchase_uom_name" readonly="1"/>
+                        <field name="purchase_uom_qty" readonly="1"/>
+                    </group>
+                    <group string="Rincian Draf PO">
+                        <field name="vendor_id"/>
+                        <field name="quantity"/>
+                        <field name="unit_price"/>
+                        <field name="approval_limit"/>
+                        <field name="estimated_amount" readonly="1"/>
+                        <field name="currency_id" invisible="1"/>
+                    </group>
+                </group>
+                <footer>
+                    <button name="action_create_draft_po" type="object" string="Buat Draf PO"
+                            class="btn-primary"/>
+                    <button string="Batal" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_warkop_recommendation_ignore_wizard_form" model="ir.ui.view">
+        <field name="name">warkop.recommendation.ignore.wizard.form</field>
+        <field name="model">warkop.recommendation.ignore.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Abaikan Rekomendasi Pembelian">
+                <group>
+                    <field name="recommendation_id" readonly="1"/>
+                    <field name="reason"
+                           placeholder="Tuliskan alasan mengabaikan rekomendasi pembelian ini..."/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Abaikan Rekomendasi"
+                            class="btn-primary"/>
+                    <button string="Batal" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

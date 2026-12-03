@@ -5,8 +5,8 @@ access_warkop_report_user,warkop.stock.report user,model_warkop_stock_report,gro
 access_warkop_report_line_user,warkop.stock.report.line user,model_warkop_stock_report_line,group_operational_staff,1,1,1,0
 access_warkop_adjustment_user,warkop.stock.adjustment user,model_warkop_stock_adjustment,group_operational_staff,1,0,0,0
 access_warkop_parameter_user,warkop.purchase.parameter user,model_warkop_purchase_parameter,group_purchasing_manager,1,1,1,0
-access_warkop_sales_import_user,warkop.sales.import user,model_warkop_sales_import,group_purchasing_manager,1,1,1,0
-access_warkop_sales_line_user,warkop.sales.import.line user,model_warkop_sales_import_line,group_purchasing_manager,1,1,1,0
+access_warkop_sales_import_user,warkop.sales.import purchasing read,model_warkop_sales_import,group_purchasing_manager,1,0,0,0
+access_warkop_sales_line_user,warkop.sales.import.line purchasing read,model_warkop_sales_import_line,group_purchasing_manager,1,0,0,0
 access_warkop_sales_import_finance,warkop.sales.import finance,model_warkop_sales_import,group_finance_manager,1,1,1,0
 access_warkop_sales_line_finance,warkop.sales.import.line finance,model_warkop_sales_import_line,group_finance_manager,1,1,1,0
 access_warkop_recommendation_user,warkop.purchase.recommendation user,model_warkop_purchase_recommendation,group_purchasing_manager,1,1,1,1
@@ -33,3 +33,8 @@ access_warkop_balance_owner,warkop.stock.balance owner,model_warkop_stock_balanc
 access_warkop_stock_reason_wizard_tl,warkop.stock.reason.wizard tl,model_warkop_stock_reason_wizard,group_team_leader,1,1,1,1
 access_warkop_stock_reason_wizard_ops,warkop.stock.reason.wizard ops,model_warkop_stock_reason_wizard,group_operations_manager,1,1,1,1
 access_warkop_adjustment_ops,warkop.stock.adjustment ops,model_warkop_stock_adjustment,group_operations_manager,1,0,1,0
+access_warkop_sales_import_wizard_finance,warkop.sales.import.wizard finance,model_warkop_sales_import_wizard,group_finance_manager,1,1,1,1
+access_warkop_rec_calc_wizard_purchasing,warkop.recommendation.calculate.wizard purchasing,model_warkop_recommendation_calculate_wizard,group_purchasing_manager,1,1,1,1
+access_warkop_rec_po_wizard_purchasing,warkop.recommendation.create.po.wizard purchasing,model_warkop_recommendation_create_po_wizard,group_purchasing_manager,1,1,1,1
+access_warkop_rec_ignore_wizard_purchasing,warkop.recommendation.ignore.wizard purchasing,model_warkop_recommendation_ignore_wizard,group_purchasing_manager,1,1,1,1
+access_warkop_po_reject_wizard_owner,warkop.purchase.order.reject.wizard owner,model_warkop_purchase_order_reject_wizard,group_owner,1,1,1,1
